@@ -64,7 +64,12 @@ int matrix_by_vector(const Matrix_T *const m, const double *const v,double *cons
   }
   else if (m->ccs_f)
   {
-    Error0(INCOMPLETE_FUNC);
+    const int *const Ap = m->ccs->Ap;
+    const int *const Ai = m->ccs->Ai;
+    const double *const Ax = m->ccs->Ax;
+    for (c = 0; c < col; ++c)
+      for (int k = Ap[c]; k < Ap[c+1]; ++k)
+        b[Ai[k]] += Ax[k]*v[c];
   }
   else if (m->crs_f)
   {

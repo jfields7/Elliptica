@@ -4,6 +4,9 @@
 
 #define IJ(i,j,n)  ((j)+(i)*(n))
 
+void fill_dctI_matrix(double *const A, const Uint n);
+void dctI_1d_coeffs(double *const values, double *const A, double *const coeffs, const Uint n);
+
 void rft_1d_ChebyshevExtrema_coeffs(double *const values ,double *const coeffs,const Uint n);
 void rft_1d_ChebyshevNodes_coeffs(double *const values ,double *const coeffs,const Uint n);
 void *r2cft_1d_EquiSpaced_coeffs(const double *const value,const Uint n);

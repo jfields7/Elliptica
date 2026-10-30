@@ -6,6 +6,48 @@
 #include "fourier_transformation.h"
 
 
+/* fill_dctI_matrix 
+// Construct the cosine matrix needed to do a DCT-I calculation
+// double *const A -- a 1D array of length n x n
+// const Uint n -- the dimension of the transform
+*/
+void fill_dctI_matrix(double *const A, const Uint n)
+{
+  Uint i, j;
+  const double th0 = M_PI/(n-1);
+  const double scale = 2*(n-1);
+  for (i = 0; i < n; ++i)
+  {
+    double th = i*th0;
+    Uint stride = i*n;
+    for (j = 0; j < n; ++j)
+    {
+      const double weight = (j == 0 || j == n-1) ? 1. : 2.;
+      A[stride + j] = weight*cos(j*th)/scale;
+    }
+  }
+}
+
+/* dct_1d_coeffs
+// Perform a 1D DCT-I calculation using a precomputed cosine matrix; this is the analog to
+// rft_1d_ChebyshevExtrema_coeffs
+// double *const values -- a 1D array of length n containing the function values
+// double *const A -- a 1D array of length n x n containing the cosine matrix
+// double *const coeffs - a 1D array of length n containing the Fourier coefficients
+// const Uint n -- the dimension of the data
+*/
+void dctI_1d_coeffs(double *const values, double *const A, double *const coeffs, const Uint n)
+{
+  Uint i, j;
+  for (i = 0; i < n; ++i)
+  {
+    double *const row = &A[i*n];
+    coeffs[i] = 0.0;
+    for (j = 0; j < n; ++j)
+      coeffs[i] += row[j]*values[j];
+  }
+}
+
 /* 1-D regular Fourier transformation -as opposed to 
 // fast Fourier transformation.
 // getting values and number of values,

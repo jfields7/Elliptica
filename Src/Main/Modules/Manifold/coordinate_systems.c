@@ -102,15 +102,15 @@ int make_JacobianT(Grid_T *const grid)
       dX_dx[2][1][ijk] = dq2_dq1(patch,_c_,_y_,ijk);
       dX_dx[2][2][ijk] = dq2_dq1(patch,_c_,_z_,ijk);
     }
-    /* assign */
-    for (i = 0; i < 3; ++i)
-      for (j = 0; j < 3; ++j)
-          patch->JacobianT->dX_dx[i][j] = dX_dx[i][j];
-
     /* populate dN/dX, NOTE: assume it is point independent, so picked 0. */
     dN_dX[0] = dq2_dq1(patch,_N0_,_a_,0);
     dN_dX[1] = dq2_dq1(patch,_N1_,_b_,0);
     dN_dX[2] = dq2_dq1(patch,_N2_,_c_,0);
+
+    /* Publish cached arrays only after their normalization is ready. */
+    for (i = 0; i < 3; ++i)
+      for (j = 0; j < 3; ++j)
+          patch->JacobianT->dX_dx[i][j] = dX_dx[i][j];
     
 #if 0 /* NOTE: since I changed the method, we don't need to set
       // d2X/dxdy anymore. */

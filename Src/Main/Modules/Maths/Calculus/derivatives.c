@@ -570,6 +570,24 @@ static Dd_T str2enum_direction(const char *const str)
   return UNDEFINED_DIR;
 }
 
+/* Use initialized geometry for dN_a/dx_b. During grid construction the
+   arrays may not exist yet, so retain the analytic transformation. */
+static double derivative_coordinate_jacobian(Patch_T *const patch,
+    const Dd_T source,const Dd_T target,const Uint point)
+{
+  if (source >= _N0_ && source <= _N2_ &&
+      target >= _x_ && target <= _z_)
+  {
+    const Uint a = source-_N0_;
+    const Uint b = target-_x_;
+    if (patch->basis[a] == Chebyshev_Tn_BASIS &&
+        patch->JacobianT && patch->JacobianT->dX_dx[a][b])
+      return patch->JacobianT->dN_dX[a] *
+             patch->JacobianT->dX_dx[a][b][point];
+  }
+  return dq2_dq1(patch,source,target,point);
+}
+
 /* taking 3-D spectral derivative in the specified direction dir_e
 // on a patch determined by field.
 // it is worth explaining that some bases are expanded in
@@ -610,41 +628,41 @@ static double *spectral_derivative_1stOrder(Field_T *const f,const Dd_T dir_e)
   {
     /* OpenMP_1d_Pragma(omp parallel for) */
     for (i = 0; i < nn; ++i)
-      der[i] = df_dp[0][i]*dq2_dq1(patch,dp[0],dir_e,i) +
-               df_dp[1][i]*dq2_dq1(patch,dp[1],dir_e,i) +
-               df_dp[2][i]*dq2_dq1(patch,dp[2],dir_e,i);
+      der[i] = df_dp[0][i]*derivative_coordinate_jacobian(patch,dp[0],dir_e,i) +
+               df_dp[1][i]*derivative_coordinate_jacobian(patch,dp[1],dir_e,i) +
+               df_dp[2][i]*derivative_coordinate_jacobian(patch,dp[2],dir_e,i);
   }
   else if (flg[0] == YES && flg[1] == YES)
   {
     /* OpenMP_1d_Pragma(omp parallel for) */
     for (i = 0; i < nn; ++i)
-      der[i] = df_dp[0][i]*dq2_dq1(patch,dp[0],dir_e,i) +
-               df_dp[1][i]*dq2_dq1(patch,dp[1],dir_e,i);
+      der[i] = df_dp[0][i]*derivative_coordinate_jacobian(patch,dp[0],dir_e,i) +
+               df_dp[1][i]*derivative_coordinate_jacobian(patch,dp[1],dir_e,i);
   }
   else if (flg[1] == YES && flg[2] == YES)
   {
     /* OpenMP_1d_Pragma(omp parallel for) */
     for (i = 0; i < nn; ++i)
-      der[i] = df_dp[1][i]*dq2_dq1(patch,dp[1],dir_e,i) +
-               df_dp[2][i]*dq2_dq1(patch,dp[2],dir_e,i);
+      der[i] = df_dp[1][i]*derivative_coordinate_jacobian(patch,dp[1],dir_e,i) +
+               df_dp[2][i]*derivative_coordinate_jacobian(patch,dp[2],dir_e,i);
   }
   else if (flg[0] == YES)
   {
     /* OpenMP_1d_Pragma(omp parallel for) */
     for (i = 0; i < nn; ++i)
-      der[i] = df_dp[0][i]*dq2_dq1(patch,dp[0],dir_e,i);
+      der[i] = df_dp[0][i]*derivative_coordinate_jacobian(patch,dp[0],dir_e,i);
   }
   else if (flg[1] == YES)
   {
     /* OpenMP_1d_Pragma(omp parallel for) */
     for (i = 0; i < nn; ++i)
-      der[i] = df_dp[1][i]*dq2_dq1(patch,dp[1],dir_e,i);
+      der[i] = df_dp[1][i]*derivative_coordinate_jacobian(patch,dp[1],dir_e,i);
   }
   else if (flg[2] == YES)
   {
     /* OpenMP_1d_Pragma(omp parallel for) */
     for (i = 0; i < nn; ++i)
-      der[i] = df_dp[2][i]*dq2_dq1(patch,dp[2],dir_e,i);
+      der[i] = df_dp[2][i]*derivative_coordinate_jacobian(patch,dp[2],dir_e,i);
   }
 
 
@@ -700,7 +718,70 @@ static double *derivative_Chebyshev_Tn(Field_T *const f,const Dd_T dir,
 */
 static double *derivative_ChebyshevExtrema_Tn_1stOrder(Field_T *const f,const Dd_T dir)
 {
-  return derivative_Chebyshev_Tn(f,dir,make_1Dcollocation_ChebExtrema,1.0,1);
+  assert(dir >= _N0_ && dir <= _N2_);
+  Patch_T *const patch = f->patch;
+  const Uint *const n = patch->n;
+  const Uint N = n[dir];
+  double *const der = alloc_double(total_nodes_patch(patch));
+  assert(N > 0);
+
+  if (N == 1)
+  {
+    for (Uint l = 0; l < total_nodes_patch(patch); ++l)
+      der[l] = 0.0;
+    return der;
+  }
+
+  double *const x = make_1Dcollocation_ChebExtrema(N);
+  double *const w = alloc_double(N);
+  double *const D = alloc_double(N*N);
+  double *const line = alloc_double(N);
+
+  for (Uint j = 0; j < N; ++j)
+  {
+    const double weight = (j == 0 || j == N-1) ? 0.5 : 1.0;
+    w[j] = j % 2 ? -weight : weight;
+  }
+
+  /* Only off-diagonal entries are needed: D*1 = 0, so apply D to
+     differences f[j]-f[i]. This also annihilates constants exactly. */
+  for (Uint i = 0; i < N; ++i)
+    for (Uint j = 0; j < N; ++j)
+      D[(size_t)i*N+j] = i == j ? 0.0 :
+                          (w[j]/w[i])/(x[i]-x[j]);
+
+  const Uint d1 = (dir+1)%3;
+  const Uint d2 = (dir+2)%3;
+  Uint e[3] = {0,0,0};
+  e[dir] = 1;
+  const Uint stride = i_j_k_to_ijk(n,e[0],e[1],e[2]);
+
+  for (Uint a = 0; a < n[d1]; ++a)
+    for (Uint b = 0; b < n[d2]; ++b)
+    {
+      Uint ijk[3] = {0,0,0};
+      ijk[d1] = a;
+      ijk[d2] = b;
+      const Uint base = i_j_k_to_ijk(n,ijk[0],ijk[1],ijk[2]);
+
+      for (Uint j = 0; j < N; ++j)
+        line[j] = f->v[base+j*stride];
+
+      for (Uint i = 0; i < N; ++i)
+      {
+        const double *const row = &D[(size_t)i*N];
+        double sum = 0.0;
+        for (Uint j = 0; j < N; ++j)
+          sum += row[j]*(line[j]-line[i]);
+        der[base+i*stride] = sum;
+      }
+    }
+
+  free(line);
+  free(D);
+  free(w);
+  free(x);
+  return der;
 }
 
 /* taking derivative for f(N) = c(0)+2*\sum_{j=1}^{n-1} c(j)Tj(N), in the specified

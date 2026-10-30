@@ -620,6 +620,9 @@ static void coeffs_patch_Tn_Extrema_1d(Field_T *const f,const Uint dir)
   else
     Error0("No such Fourier_Transformation_Method defined for this function.\n");
   
+  double A[n[dir]*n[dir]];
+  fill_dctI_matrix(A, n[dir]);
+
   if (dir == 0)
   {
     for (s = 0; s < B; ++s)
@@ -633,7 +636,8 @@ static void coeffs_patch_Tn_Extrema_1d(Field_T *const f,const Uint dir)
         l = i_j_k_to_ijk(n,i,j,k);
         in[i] = values[l];
       }
-      FourierTrans(in,out,n[dir]);
+      //FourierTrans(in,out,n[dir]);
+      dctI_1d_coeffs(in, A, out, n[dir]);
       
       for (i = 0; i < n[dir]; ++i)
       {
@@ -656,7 +660,8 @@ static void coeffs_patch_Tn_Extrema_1d(Field_T *const f,const Uint dir)
         l = i_j_k_to_ijk(n,i,j,k);
         in[j] = values[l];
       }
-      FourierTrans(in,out,n[dir]);
+      //FourierTrans(in,out,n[dir]);
+      dctI_1d_coeffs(in, A, out, n[dir]);
       
       for (j = 0; j < n[dir]; ++j)
       {
@@ -679,7 +684,8 @@ static void coeffs_patch_Tn_Extrema_1d(Field_T *const f,const Uint dir)
         l = i_j_k_to_ijk(n,i,j,k);
         in[k] = values[l];
       }
-      FourierTrans(in,out,n[dir]);
+      //FourierTrans(in,out,n[dir]);
+      dctI_1d_coeffs(in, A, out, n[dir]);
       
       for (k = 0; k < n[dir]; ++k)
       {

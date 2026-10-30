@@ -589,12 +589,25 @@ Uint find_node(const double *const x, const Patch_T *const patch,Flag_T *const f
   FOR_ALL(i,patch->node)
   {
     y = patch->node[i]->x;
-    nrm = root_square(3,x,y);
-    if (LSSEQL_coord(nrm,res,EPS_coord_general))
+
+    const double dx = x[0] - y[0];
+    const double dy = x[1] - y[1];
+    const double dz = x[2] - y[2];
+
+    const double norm_sqr = dx*dx + dy*dy + dz*dz;
+
+    const double limit = res + EPS_coord_general;
+
+    //nrm = root_square(3,x,y);
+    if (norm_sqr <= limit*limit)
     {
-      v = i;
-      res = nrm;
-      *flg = FOUND;
+      const double nrm = sqrt(norm_sqr);
+      if (LSSEQL_coord(nrm,res,EPS_coord_general))
+      {
+        v = i;
+        res = nrm;
+        *flg = FOUND;
+      }
     }
   }
 

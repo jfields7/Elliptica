@@ -445,7 +445,10 @@ static void compute_x(Patch_T *const patch)
   {
     Ey = 0;/* E_Trans_prime by y */
     for (i = 0; i < NI; ++i)
-      Ey += E_Trans_prime[i_j_to_ij(ETp_ncol,i,s)]*y[i];
+    {
+      const double value = E_Trans_prime[i_j_to_ij(ETp_ncol,i,s)];
+      if (value != 0.0) Ey += value*y[i];
+    }
     x[s] = f_prime[s]-Ey;
   }
 
@@ -645,46 +648,47 @@ static Matrix_T *compute_S_CCS_long(Grid_T *const grid)
   const Uint NI_total    = 
                   grid->patch[0]->solving_man->method->SchurC->NI_total;
   const Uint npatch = grid->np;
-  Matrix_T *S = alloc_matrix(CCS_L_SF,NI_total,NI_total);
-  long *Ap = 0;
-  long *Ai = 0;
-  double *Ax = 0;
-  long i,j,nnz,R;
-  Uint p;
-  
-  /* to be safe we used long format data type */
-  Ap = calloc(NI_total+1,sizeof(*Ap));
+  Matrix_T *const S = alloc_matrix(CCS_L_SF,NI_total,NI_total);
+  long *const Ap = calloc((size_t)NI_total+1,sizeof(*Ap));
   IsNull(Ap);
-  R = nnz = 0;
-  for (p = 0; p < npatch; ++p)
+  long column = 0;
+
+  /* Build global column offsets before allocating the entries. */
+  for (Uint p = 0; p < npatch; ++p)
   {
-    Patch_T *patch = grid->patch[p];
-    DDM_Schur_Complement_T *Schur = patch->solving_man->method->SchurC;
-    Matrix_T *subS = Schur->subS;
-    int *Ap1    = subS->ccs->Ap;
-    int *Ai1    = subS->ccs->Ai;
-    double *Ax1 = subS->ccs->Ax;
-    long Nc1    = subS->col;
-    
-    Ai = realloc(Ai,(long Uint)(Ap[R]+Ap1[Nc1])*sizeof(*Ai));
+    const Matrix_T *const subS = grid->patch[p]->solving_man->method->SchurC->subS;
+    const long offset = Ap[column];
+    for (long c = 1; c <= subS->col; ++c)
+      Ap[column+c] = offset+subS->ccs->Ap[c];
+    column += subS->col;
+  }
+  assert(column == NI_total);
+  const long nnz = Ap[column];
+  long *Ai = NULL;
+  double *Ax = NULL;
+  if (nnz)
+  {
+    Ai = malloc((size_t)nnz*sizeof(*Ai));
+    Ax = malloc((size_t)nnz*sizeof(*Ax));
     IsNull(Ai);
-    Ax = realloc(Ax,(long Uint)(Ap[R]+Ap1[Nc1])*sizeof(*Ax));
     IsNull(Ax);
-    
-    for (i = 0; i < Nc1; ++i)
-    {
-      Ap[i+R] = Ap1[i]+nnz;
-      for (j = Ap1[i]; j < Ap1[i+1]; ++j)
-      {
-        Ai[nnz+j] = Ai1[j];
-        Ax[nnz+j] = Ax1[j];
-      }
-    }
-    R    += Nc1;
-    nnz  += Ap1[Nc1];
-    Ap[R] = nnz;
-    
+  }
+  column = 0;
+  for (Uint p = 0; p < npatch; ++p)
+  {
+    DDM_Schur_Complement_T *const Schur = grid->patch[p]->solving_man->method->SchurC;
+    Matrix_T *const subS = Schur->subS;
+    const long offset = Ap[column];
+    const int patch_nnz = subS->ccs->Ap[subS->col];
+
+    /* Row indices are already global. Widen them; copy values verbatim. */
+    for (int k = 0; k < patch_nnz; ++k)
+      Ai[offset+k] = subS->ccs->Ai[k];
+    if (patch_nnz)
+      memcpy(Ax+offset,subS->ccs->Ax,(size_t)patch_nnz*sizeof(*Ax));
+    column += subS->col;
     free_matrix(subS);
+    Schur->subS = NULL;
   }
   
   S->ccs_long->Ap = Ap;
@@ -803,6 +807,120 @@ static double *compute_g_prime(Grid_T *const grid)
   return g_prime;
 }
 
+/* Preserve every nonzero for F*f'. The usual CCS converter drops small
+   entries, which is only appropriate after that product has been formed. */
+static Matrix_T *cast_F_ccs_exact(const Matrix_T *const F)
+{
+  assert(F->rmo_f);
+  if (F->row > INT_MAX || F->col > INT_MAX)
+    Error0("F exceeds the CCS integer range.\n");
+  Matrix_T *const sparse = alloc_matrix(CCS_SF,F->row,F->col);
+  int *const Ap = calloc((size_t)F->col+1,sizeof(*Ap));
+  IsNull(Ap);
+  for (long r = 0; r < F->row; ++r)
+    for (long c = 0; c < F->col; ++c)
+      if (F->rmo->A[r*F->col+c] != 0.0)
+        ++Ap[c+1];
+  for (long c = 0; c < F->col; ++c)
+  {
+    if (Ap[c+1] > INT_MAX-Ap[c])
+      Error0("F exceeds the CCS integer range.\n");
+    Ap[c+1] += Ap[c];
+  }
+  sparse->ccs->Ap = Ap;
+  const int nnz = Ap[F->col];
+  if (nnz)
+  {
+    int *const Ai = malloc((size_t)nnz*sizeof(*Ai));
+    double *const Ax = malloc((size_t)nnz*sizeof(*Ax));
+    int *const next = malloc((size_t)F->col*sizeof(*next));
+    IsNull(Ai); IsNull(Ax); IsNull(next);
+    memcpy(next,Ap,(size_t)F->col*sizeof(*next));
+    for (long r = 0; r < F->row; ++r)
+      for (long c = 0; c < F->col; ++c)
+      {
+        const double value = F->rmo->A[r*F->col+c];
+        if (value != 0.0)
+        {
+          Ai[next[c]] = (int)r;
+          Ax[next[c]++] = value;
+        }
+      }
+    free(next);
+    sparse->ccs->Ai = Ai;
+    sparse->ccs->Ax = Ax;
+  }
+  return sparse;
+}
+
+/* F*f' is finished: compact in place using precisely the cutoff that
+   cast_matrix_ccs previously applied before F*E'. No second allocation. */
+static void drop_F_ccs(Matrix_T *const F,const double drop)
+{
+  int *const Ap = F->ccs->Ap;
+  int *const Ai = F->ccs->Ai;
+  double *const Ax = F->ccs->Ax;
+  int start = 0,kept = 0;
+  for (long c = 0; c < F->col; ++c)
+  {
+    const int end = Ap[c+1];
+    Ap[c] = kept;
+    for (int k = start; k < end; ++k)
+      if (GRT(ABSd(Ax[k]),drop))
+      {
+        Ai[kept] = Ai[k];
+        Ax[kept++] = Ax[k];
+      }
+    start = end;
+  }
+  Ap[F->col] = kept;
+}
+
+/* Keep the old CCS cutoff, but copy E'^T directly into dense storage. */
+static Matrix_T *cast_ET_rmo(const Matrix_T *const source)
+{
+  assert(source->reg_f);
+  if (!source->row || !source->col) return NULL;
+  const double drop = get_parameter("matrix_ccs_drop_below") ?
+                      PgetdEZ("matrix_ccs_drop_below") : 0.0;
+  Matrix_T *const dense = alloc_matrix(RMO_SF,source->row,source->col);
+  for (long r = 0; r < source->row; ++r)
+    for (long c = 0; c < source->col; ++c)
+    {
+      const double value = source->reg->A[r][c];
+      dense->rmo->A[r*source->col+c] = GRT(ABSd(value),drop) ? value : 0.0;
+    }
+  return dense;
+}
+
+/* F is CCS; ET holds the transpose of E' in dense row-major storage.
+   Visit contraction columns in the same order as the CCS/CCS product. */
+static Matrix_T *sparse_F_by_dense_ET(const Matrix_T *const F,
+                                     const Matrix_T *const ET)
+{
+  assert(F->ccs_f && ET->rmo_f && F->col == ET->col);
+  if (!F->ccs->Ap[F->col]) return NULL;
+  const double *const E = ET->rmo->A;
+  long i;
+  for (i = 0; i < ET->row*ET->col; ++i)
+    if (E[i] != 0.0) break;
+  if (i == ET->row*ET->col) return NULL;
+
+  Matrix_T *const product = alloc_matrix(RMO_SF,F->row,ET->row);
+  double *const out = product->rmo->A;
+  for (long rhs = 0; rhs < ET->row; ++rhs)
+  {
+    const double *const e = &E[rhs*ET->col];
+    for (long c = 0; c < F->col; ++c)
+    {
+      if (e[c] == 0.0) continue;
+      for (int k = F->ccs->Ap[c]; k < F->ccs->Ap[c+1]; ++k)
+        out[(size_t)F->ccs->Ai[k]*ET->row+rhs] += F->ccs->Ax[k]*e[c];
+    }
+  }
+  return product;
+}
+
 /* computing matrix multiplication: F[p][j]xE'[p].
 // it also frees Fs. 
 // ->return value: some info */
@@ -813,10 +931,7 @@ static char *making_F_by_E_prime(Patch_T *const patch)
   const Uint np = Schur->np;
   Matrix_T *const E_Trans_prime = Schur->E_Trans_prime;
   
-# if E_Trans_prime_IS_RMO_FORMAT  
-  Matrix_T *ETp_ccs = cast_matrix_ccs(E_Trans_prime);
-  
-# elif E_Trans_prime_IS_CCS_FORMAT
+# if E_Trans_prime_IS_CCS_FORMAT
   Matrix_T *const ETp_ccs = E_Trans_prime;
   
 # endif
@@ -882,16 +997,22 @@ static char *making_F_by_E_prime(Patch_T *const patch)
 
       #else
       
-        /* cast to ccs format */
-        Matrix_T* F_ccs  = cast_matrix_ccs(F);
+        /* F*f' used every nonzero. Only now apply the old F*E' cutoff. */
+        const double drop = get_parameter("matrix_ccs_drop_below") ?
+                            PgetdEZ("matrix_ccs_drop_below") : 0.0;
+        assert(F->ccs_f);
+        drop_F_ccs(F,drop);
         
+# if E_Trans_prime_IS_RMO_FORMAT
+        FxEprime[p] = sparse_F_by_dense_ET(F,E_Trans_prime);
+# elif E_Trans_prime_IS_CCS_FORMAT
         /* only if has any non zero entries */
-        if (F_ccs->ccs->Ap[F_ccs->col] && ETp_ccs->ccs->Ap[ETp_ccs->col])
+        if (F->ccs->Ap[F->col] && ETp_ccs->ccs->Ap[ETp_ccs->col])
         {
-          FxEprime[p] = alloc_matrix(RMO_SF,F_ccs->row,ETp_ccs->row);
-          matrix_by_matrix(F_ccs,ETp_ccs,FxEprime[p],"a*transpose(b)");
+          FxEprime[p] = alloc_matrix(RMO_SF,F->row,ETp_ccs->row);
+          matrix_by_matrix(F,ETp_ccs,FxEprime[p],"a*transpose(b)");
         }
-        free_matrix(F_ccs);
+# endif
         
       #endif
       
@@ -899,11 +1020,8 @@ static char *making_F_by_E_prime(Patch_T *const patch)
     }
   }
   free(Schur->F);
+  Schur->F = 0;
   
-# if E_Trans_prime_IS_RMO_FORMAT
-  free_matrix(ETp_ccs);
-# endif
-
   sprintf(msg,"{ Make F*E' ...\n"
               "} Make F*E' --> Done. ( Wall-Clock = %.0fs )\n",
               get_time_sec()-time1);
@@ -993,6 +1111,16 @@ static char *making_F_and_C(Patch_T *const patch)
       
       populate_F_and_C(patch,pair);/* filling F and C pertinent to this pair */
     }
+#if !defined(MxM_GSL_BLAS) && !defined(MxM_MKL_BLAS) && !defined(MxM_C_BLAS)
+    /* Assembly needs random += access. Retain sparse storage afterwards
+       for both products; the dense allocation is no longer needed. */
+    if (Schur->F[p])
+    {
+      Matrix_T *const dense = Schur->F[p];
+      Schur->F[p] = cast_F_ccs_exact(dense);
+      free_matrix(dense);
+    }
+#endif
   }
   
   sprintf(msg,"{ Populate F and C ...\n"
@@ -1339,6 +1467,32 @@ static void fill_C_F_collocation(Patch_T *const patch, Pair_T *const pair)
       
       i2_node = node1[subfp2];
       Workspace_ijk_Jacobian(i2_node);
+#if SPECTRAL_JACOBIAN_ENTRY_FORM
+      /* First derivatives only couple nodes on the three coordinate
+         lines through i2_node. Visit the common center only once. */
+      Uint row_ijk[3];
+      ijk_to_i_j_k(i2_node,patch->n,&row_ijk[0],&row_ijk[1],&row_ijk[2]);
+      for (Uint axis = 0; axis < 3; ++axis)
+        for (Uint q = 0; q < patch->n[axis]; ++q)
+        {
+          if (axis != 0 && q == row_ijk[axis])
+            continue;
+          Uint col_ijk[3] = {row_ijk[0],row_ijk[1],row_ijk[2]};
+          col_ijk[axis] = q;
+          const Uint col_node = i_j_k_to_ijk(patch->n,
+                                    col_ijk[0],col_ijk[1],col_ijk[2]);
+          Workspace_lmn_Jacobian(col_node);
+          double dfx_df = d2f_dxdu_Jacobian(patch,0,i2_node,col_node,Jf_D0);
+          double dfy_df = d2f_dxdu_Jacobian(patch,1,i2_node,col_node,Jf_D1);
+          double dfz_df = d2f_dxdu_Jacobian(patch,2,i2_node,col_node,Jf_D2);
+          const Uint col = Schur->map[col_node];
+          if (col < NsubM1)
+            F[i_j_to_ij(Fncol,i2,col)] += sign*(N[0]*dfx_df+N[1]*dfy_df+N[2]*dfz_df);
+          else
+            C[i2][Imap1[col_node]] += sign*(N[0]*dfx_df+N[1]*dfy_df+N[2]*dfz_df);
+        }
+#else
+      /* Keep the full scan for the stored-matrix Jacobian backend. */
       for (s1 = 0; s1 < NsubM1; ++s1)
       {
         s1_node = inv1[s1];
@@ -1359,6 +1513,7 @@ static void fill_C_F_collocation(Patch_T *const patch, Pair_T *const pair)
 
         C[i2][i1] += sign*(N[0]*dfx_df+N[1]*dfy_df+N[2]*dfz_df);
       }
+#endif
     }/* end of for (subfp2 = 0; subfp2 < NsubFP2; ++subfp2) */
     
     Free_Jacobian(Jf_D0)
@@ -1482,24 +1637,19 @@ static char *making_E_prime_and_f_prime(Patch_T *const patch)
   }
   
   S->f_prime = xs[ns-1];
-  /* cast 2d array to row major order */
-  
-  /* this is an ad-hoc solution, later one can improve it */
-  Matrix_T *m_xs = calloc(1,sizeof(*m_xs));
-  m_xs->row      = (long)S->E_Trans->row;
-  m_xs->col      = (long)S->E_Trans->col;
-  m_xs->reg_f    = 1;
-  m_xs->reg->A   = xs;
+  /* Borrow the E' rows for conversion; the final row belongs to f'. */
+  Matrix_T m_xs = {.row = S->E_Trans->row, .col = S->E_Trans->col, .reg_f = 1};
+  m_xs.reg->A = xs;
 
 # if E_Trans_prime_IS_RMO_FORMAT
-  S->E_Trans_prime = cast_matrix_rmo(m_xs);
+  S->E_Trans_prime = cast_ET_rmo(&m_xs);
   
 # elif E_Trans_prime_IS_CCS_FORMAT
-  S->E_Trans_prime = cast_matrix_ccs(m_xs);
+  S->E_Trans_prime = cast_matrix_ccs(&m_xs);
   
 # endif
 
-  free_matrix(m_xs);
+  free_2d_mem(xs,ns-1);
   
   sprintf(msg,"{ Solve BE' = E and Bf' = f ...\n"
               "%s"
