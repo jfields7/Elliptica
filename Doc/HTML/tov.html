@@ -14,6 +14,7 @@
 <strong>Getting started</strong>
 <a href="index.html">Tutorials</a>
 <a href="setup.html">Build and run</a>
+<a href="umfpack.html">Install UMFPACK</a>
 <strong>Initial data</strong>
 <a aria-current="page" href="tov.html">Spherical neutron star</a>
 <a href="sbh.html">Single black hole</a>
@@ -40,7 +41,7 @@
 <p>Run a single spherical model, then vary the baryonic mass at fixed equation of state. This tutorial uses the SLy fit. The <a href="parameters.html#first">from-scratch template</a> uses a simpler polytrope.</p>
 <section id="star">
 <h2>First star</h2>
-<p>The <a href="../Src/Projects/TOV_star/TOV_ParFiles/tov_eosSLy_Mns1.4.par">single-star example</a> solves the Tolman–Oppenheimer–Volkoff (TOV) equations for a nonrotating star. It supplies the SLy equation of state (EoS) as a piecewise polytrope, so you need no table file.</p>
+<p>The <a href="../../Src/Projects/TOV_star/TOV_ParFiles/tov_eosSLy_Mns1.4.par">single-star example</a> solves the Tolman–Oppenheimer–Volkoff (TOV) equations for a nonrotating star. It supplies the SLy equation of state (EoS) as a piecewise polytrope, so you need no table file.</p>
 <h3>Choose the star and resolution</h3>
 <pre class="input">Project = TOV_Star
 TOV_star_baryonic_mass = 1.4
@@ -75,7 +76,7 @@ tail -1 "$profiles/mass.2d"</pre>
 </section>
 <section id="curve">
 <h2>Mass–radius curve</h2>
-<p>Run the <a href="../Src/Projects/TOV_star/TOV_ParFiles/tov_mass_radius_eosSLy_m1.0_1.4.par">sequence example</a> to vary baryonic mass from 1.0 through 1.4 in steps of 0.1.</p>
+<p>Run the <a href="../../Src/Projects/TOV_star/TOV_ParFiles/tov_mass_radius_eosSLy_m1.0_1.4.par">sequence example</a> to vary baryonic mass from 1.0 through 1.4 in steps of 0.1.</p>
 <p>To turn the first file into this sequence, replace the single mass and point-count lines with the following block. Keep the same EoS and placement.</p>
 <pre class="settings">TOV_star_mass_radius_curve = yes
 TOV_star_baryonic_mass_initial = 1.0
@@ -87,7 +88,7 @@ TOV_star_baryonic_mass_step = 0.1</pre>
 curve="$run/curve_00/TOV_Star_00/tov_properties.txt"
 awk 'NR > 1 {print $3, $2}' "$curve"</pre>
 <p>The command prints five pairs for plotting Schwarzschild radius on the horizontal axis and ADM mass on the vertical axis. Column 1 is baryonic mass, column 4 is isotropic radius and column 9 is compactness. The header identifies the central quantities in columns 5–8.</p>
-<p>To change the range, edit <code>TOV_star_baryonic_mass_initial</code>, <code>_final</code> and <code>_step</code> in the copy. Use a positive step that divides the interval evenly. The <a href="../Src/Projects/TOV_star/TOV_main.c">sequence loop</a> rounds the step count up.</p>
+<p>To change the range, edit <code>TOV_star_baryonic_mass_initial</code>, <code>_final</code> and <code>_step</code> in the copy. Use a positive step that divides the interval evenly. The <a href="../../Src/Projects/TOV_star/TOV_main.c">sequence loop</a> rounds the step count up.</p>
 <p>The last row should reproduce the single-star result at baryonic mass 1.4. Both calculations use 1001 points.</p>
 </section>
 <section id="resolution">
@@ -105,7 +106,7 @@ awk 'NR > 1 {print $3, $2}' "$curve"</pre>
 </section>
 <section id="mass">
 <h2>Choose a gravitational mass</h2>
-<p>The <a href="../Src/Projects/TOV_star/TOV_solution.c">TOV solver</a> takes the baryonic mass (integrated rest mass) as input and reports the gravitational mass (ADM mass) of the isolated, nonrotating star. To target a particular ADM mass, find the baryonic input that produces it.</p>
+<p>The <a href="../../Src/Projects/TOV_star/TOV_solution.c">TOV solver</a> takes the baryonic mass (integrated rest mass) as input and reports the gravitational mass (ADM mass) of the isolated, nonrotating star. To target a particular ADM mass, find the baryonic input that produces it.</p>
 <h3>Target an ADM mass of 1.4 M☉</h3>
 <p>The SLy sequence above ends at a baryonic mass of 1.4 M☉, where the ADM mass is only about 1.273 M☉. Extend the scan to cover the target. For this fit, use these settings in the sequence file.</p>
 <pre class="settings">TOV_star_baryonic_mass_initial = 1.5

@@ -14,6 +14,7 @@
 <strong>Getting started</strong>
 <a href="index.html">Tutorials</a>
 <a href="setup.html">Build and run</a>
+<a href="umfpack.html">Install UMFPACK</a>
 <strong>Initial data</strong>
 <a href="tov.html">Spherical neutron star</a>
 <a href="sbh.html">Single black hole</a>
@@ -64,7 +65,7 @@ NS_EoS_type = tabular
 NS_EoS_unit = geo
 NS_EoS_table_path = /absolute/path/to/eos_tab_SLy4.txt
 NS_EoS_table_format = rest_mass_density,specific_internal_energy,pressure</pre>
-<p>The <a href="../Src/Main/Modules/Physics/EoS/eos_tabular.c">table reader</a> accepts exactly two unit and column combinations. The three-column format above requires <code>geo</code> (G = c = M☉ = 1). The middle column is specific internal energy ε. Elliptica computes the total energy density as ρ₀(1 + ε).</p>
+<p>The <a href="../../Src/Main/Modules/Physics/EoS/eos_tabular.c">table reader</a> accepts exactly two unit and column combinations. The three-column format above requires <code>geo</code> (G = c = M☉ = 1). The middle column is specific internal energy ε. Elliptica computes the total energy density as ρ₀(1 + ε).</p>
 <h3>Four-column input</h3>
 <p>For a compatible four-column table, replace both settings together and point <code>NS_EoS_table_path</code> at that file.</p>
 <pre class="settings">NS_EoS_unit = compose
@@ -74,7 +75,7 @@ NS_EoS_table_format = line,number_density,total_energy_density,pressure</pre>
 <section id="interpolation">
 <h2>Table interpolation</h2>
 <p>Supply at least three rows in increasing density order. Density, total energy density and pressure must each be positive and strictly increasing after conversion. The reader uses file order, so changing the row indices cannot fix an out-of-order table.</p>
-<p>The <a href="../Src/Main/Modules/Physics/EoS/eos_tabular.c">tabulated EoS routine</a> interpolates log pressure and log total energy density against log density using monotone cubic Hermite interpolation. It sets the specific enthalpy to 1 at the first row and integrates the first law to obtain enthalpy at higher densities.</p>
+<p>The <a href="../../Src/Main/Modules/Physics/EoS/eos_tabular.c">tabulated EoS routine</a> interpolates log pressure and log total energy density against log density using monotone cubic Hermite interpolation. It sets the specific enthalpy to 1 at the first row and integrates the first law to obtain enthalpy at higher densities.</p>
 </section>
 
 </main>

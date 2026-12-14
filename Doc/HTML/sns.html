@@ -14,6 +14,7 @@
 <strong>Getting started</strong>
 <a href="index.html">Tutorials</a>
 <a href="setup.html">Build and run</a>
+<a href="umfpack.html">Install UMFPACK</a>
 <strong>Initial data</strong>
 <a href="tov.html">Spherical neutron star</a>
 <a href="sbh.html">Single black hole</a>
@@ -47,7 +48,7 @@
 <p>Start with <a href="sns.par">the annotated SNS input</a>. It seeds a split cubed-spherical grid with a spherical K96.7 star of baryonic mass 1.4. The two-step schedule starts with a sphere and then finds the stellar surface.</p>
 <pre>run=$(mktemp -d)
 echo "$run"
-cp Doc/sns.par "$run/sns.par"
+cp Doc/HTML/sns.par "$run/sns.par"
 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 ./Exe/elliptica "$run/sns.par" &gt; "$run/sns.log" 2&gt;&amp;1
 tail "$run/sns.log"
 out="$run/sns_00/SNS_sns_8x8x12_00"
@@ -137,7 +138,7 @@ Eq_B0_U0 = XCTS_flat_excision_Type1_DDM, .*
 Eq_B0_U1 = XCTS_flat_excision_Type1_DDM, .*
 Eq_B0_U2 = XCTS_flat_excision_Type1_DDM, .*</pre>
 <p><code>Elliptic</code> selects the spatial equation solver. With <code>Eq_elliptic_test = no</code>, it skips extra analysis after each sweep and still computes final residuals. In each field assignment, the text before the comma selects a registered equation and boundary condition. The text after it selects the region. The fluid velocity potential <code>phi</code> is solved only on the star.</p>
-<p><code>.*</code> matches all patches. The five gravitational unknowns are the conformal factor ψ, the lapse multiplied by ψ, and the three components of the solved shift vector B₀. The type numbers name implementations in the <a href="../Src/Main/Modules/Physics/Equation/eq_main.c">equation registry</a>. They do not specify accuracy or resolution.</p>
+<p><code>.*</code> matches all patches. The five gravitational unknowns are the conformal factor ψ, the lapse multiplied by ψ, and the three components of the solved shift vector B₀. The type numbers name implementations in the <a href="../../Src/Main/Modules/Physics/Equation/eq_main.c">equation registry</a>. They do not specify accuracy or resolution.</p>
 <h3>Mix the new fields with the previous solution</h3>
 <pre class="input">Eq_update_method = relaxed_scheme
 Eq_update_weight_phi = 0.2
@@ -166,8 +167,8 @@ solve_UMFPACK_refinement_step = 0</pre>
 </section>
 <section id="schedule">
 <h2>Increase the resolution</h2>
-<p>Open the <a href="../Src/Projects/Single_NS_Initial_Data/SNS_ParFiles/NS_m1.4_O0.0_eosK96.7_optim_nab8.par">full SNS example</a> to compare its schedule with the short run. For a smaller experiment, try the <a href="parameters.html#schedule">five-iteration schedule</a>.</p>
-<p>The three numbers specify points along the local grid directions. In <a href="../Src/Main/Core/parameters.c">iterative parameters</a>, <code>(x60)</code> repeats a value 60 times and <code>-&gt;</code> advances to the next value. Here is the start of the unmodified schedule.</p>
+<p>Open the <a href="../../Src/Projects/Single_NS_Initial_Data/SNS_ParFiles/NS_m1.4_O0.0_eosK96.7_optim_nab8.par">full SNS example</a> to compare its schedule with the short run. For a smaller experiment, try the <a href="parameters.html#schedule">five-iteration schedule</a>.</p>
+<p>The three numbers specify points along the local grid directions. In <a href="../../Src/Main/Core/parameters.c">iterative parameters</a>, <code>(x60)</code> repeats a value 60 times and <code>-&gt;</code> advances to the next value. Here is the start of the unmodified schedule.</p>
 <pre class="settings">n_a = 8(x60)  -&gt; 10(x30) -&gt; 12(x30)
 n_b = 8(x60)  -&gt; 10(x30) -&gt; 12(x30)
 n_c = 12(x60) -&gt; 14(x30) -&gt; 16(x30)</pre>

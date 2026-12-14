@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install UMFPACK · Elliptica</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="mobile"><a href="#contents">Documentation</a><a href="#topics">On this page</a></div>
+<nav id="contents" aria-label="Documentation">
+<a class="brand" href="index.html">Elliptica</a>
+<strong>Getting started</strong>
+<a href="index.html">Tutorials</a>
+<a href="setup.html">Build and run</a>
+<a aria-current="page" href="umfpack.html">Install UMFPACK</a>
+<strong>Initial data</strong>
+<a href="tov.html">Spherical neutron star</a>
+<a href="sbh.html">Single black hole</a>
+<a href="sns.html">Single neutron star</a>
+<a href="bhbh.html">Binary black holes</a>
+<a href="nsns.html">Binary neutron stars</a>
+<a href="bhns.html">Black hole and neutron star</a>
+<strong>Reference</strong>
+<a href="parameters.html">Parameter reference</a>
+<a href="eos.html">Equation of state</a>
+<a href="examples.html">Example files</a>
+<a href="help.html">Restarts and troubleshooting</a>
+</nav>
+<nav id="topics" aria-label="On this page">
+<strong>On this page</strong>
+<a href="#prepare">Prepare the environment</a>
+<a href="#install">Build SuiteSparse</a>
+<a href="#verify">Test UMFPACK</a>
+<a href="#configure">Configure Elliptica</a>
+<a href="#errors">Troubleshooting</a>
+</nav>
+<main id="main">
+<header><small>Getting started</small>
+<h1>Install UMFPACK</h1></header>
+<p>Elliptica links to UMFPACK even when you select the dense LAPACK patch solver. If your system already provides <code>umfpack.h</code> and <code>libumfpack.so</code>, use the <a href="setup.html#requirements">standard build instructions</a>. Otherwise, the steps below install the required parts of SuiteSparse under your Linux home directory without administrator privileges.</p>
+<section id="prepare">
+<h2>1. Prepare the environment</h2>
+<p>Use Bash, Git, GNU Make, CMake 3.22 or newer, C and C++ compilers, and an LP64 BLAS/LAPACK library. The commands use GCC and OpenBLAS. For Intel MKL, use the substitutions in steps 2 and 4. On a cluster, load the compiler and math library modules before running CMake. Use the same modules when building Elliptica and in batch jobs.</p>
+<p>Start in the Elliptica repository root. Keep this shell open through step 4. Choose a directory visible to the compute nodes if your home directory is local to the login node.</p>
+<pre>elliptica=$PWD
+prefix="$HOME/.local/suitesparse-7.10.1"
+mkdir -p "$HOME/src/suitesparse-7.10.1"
+cd "$HOME/src/suitesparse-7.10.1"
+git clone --depth 1 --branch v7.10.1 \
+  https://github.com/DrTimothyAldenDavis/SuiteSparse.git</pre>
+</section>
+<section id="install">
+<h2>2. Build SuiteSparse for UMFPACK</h2>
+<p>The <a href="https://github.com/DrTimothyAldenDavis/SuiteSparse/tree/v7.10.1#readme">SuiteSparse CMake build</a> resolves the dependencies in order. Selecting UMFPACK also builds SuiteSparse_config, AMD, CAMD, CCOLAMD, COLAMD and CHOLMOD.</p>
+<p>For MKL, replace <code>-DBLA_VENDOR=OpenBLAS</code> with <code>-DBLA_VENDOR=Intel10_64lp_seq</code> before configuring. Both examples use 32-bit BLAS integers. Adjust the four build jobs to fit your allocation.</p>
+<pre>cmake -S SuiteSparse -B build \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX="$prefix" \
+  -DCMAKE_INSTALL_LIBDIR=lib \
+  -DSUITESPARSE_ENABLE_PROJECTS=umfpack \
+  -DSUITESPARSE_USE_CUDA=OFF \
+  -DSUITESPARSE_USE_64BIT_BLAS=OFF \
+  -DBLA_VENDOR=OpenBLAS
+cmake --build build --parallel 4
+cmake --install build</pre>
+<p>Check the CMake output for the selected BLAS and LAPACK libraries. The install step puts headers in <code>$prefix/include/suitesparse</code> and libraries in <code>$prefix/lib</code>.</p>
+</section>
+<section id="verify">
+<h2>3. Test UMFPACK</h2>
+<p>Make the shared libraries visible at runtime. Repeat these two lines in each new shell and batch script after loading modules. Adjust the prefix if you changed it above.</p>
+<pre>prefix="$HOME/.local/suitesparse-7.10.1"
+export LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"</pre>
+<p>Compile and run a small program that asks UMFPACK for its default controls. Success prints <code>UMFPACK OK</code>.</p>
+<pre>gcc -I"$prefix/include/suitesparse" -L"$prefix/lib" \
+  -x c - -lumfpack -o check-umfpack &lt;&lt;'EOF'
+#include &lt;umfpack.h&gt;
+int main(void) {
+    double control[UMFPACK_CONTROL];
+    umfpack_di_defaults(control);
+    return 0;
+}
+EOF
+./check-umfpack &amp;&amp; echo "UMFPACK OK"</pre>
+</section>
+<section id="configure">
+<h2>4. Configure Elliptica</h2>
+<pre>cd "$elliptica"
+make MyConfig</pre>
+<p>In <code>MyConfig</code>, replace the SuiteSparse include path and the UMFPACK and BLAS link lines from the <a href="../Make/MyConfig.example">template</a> with the following. Keep exactly one BLAS/LAPACK provider.</p>
+<pre class="settings">SUITESPARSE := $(HOME)/.local/suitesparse-7.10.1
+SPECIAL_INCS += -I$(SUITESPARSE)/include/suitesparse
+SPECIAL_LIBS += -L$(SUITESPARSE)/lib -lumfpack
+SPECIAL_LIBS += -lopenblas</pre>
+<p>For sequential MKL with GCC, replace only the <code>-lopenblas</code> line with the following. The MKL environment must define <code>MKLROOT</code>. If the libraries are directly in <code>$(MKLROOT)/lib</code>, remove <code>/intel64</code> from the path.</p>
+<pre class="settings">SPECIAL_LIBS += -L$(MKLROOT)/lib/intel64 -lmkl_intel_lp64 -lmkl_sequential -lmkl_core -lpthread -lm -ldl</pre>
+<p>Build and check which libraries the executable loads. The UMFPACK path should point into your installation. Resolve any <code>not found</code> entries before <a href="setup.html#run">running the first example</a>.</p>
+<pre>make -j4
+ldd Exe/elliptica | grep -E 'umfpack|openblas|mkl|not found'</pre>
+</section>
+<section id="errors">
+<h2>Troubleshooting</h2>
+<dl>
+<dt>CMake cannot find BLAS or LAPACK</dt>
+<dd>Load the math library module or install the development files. If you changed compilers or providers, configure in a fresh build directory and use that directory in all three CMake commands.</dd>
+<dt><code>umfpack.h</code> missing</dt>
+<dd>Check that <code>-I</code> points to the directory containing the header. If you changed the prefix in step 1, make the same change to <code>SUITESPARSE</code> in <code>MyConfig</code>.</dd>
+<dt><code>cannot find -lumfpack</code></dt>
+<dd>Check that the directory after <code>-L</code> contains <code>libumfpack.so</code>. For an existing installation, check <code>lib64</code> as well as <code>lib</code>.</dd>
+<dt>The executable works interactively but fails in a batch job</dt>
+<dd>Run <code>ldd</code> inside the job. Check the module loads, the <a href="#verify">runtime library path</a> and whether the compute node can access the installation.</dd>
+</dl>
+</section>
+</main>
+</body>
+</html>

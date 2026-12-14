@@ -14,6 +14,7 @@
 <strong>Getting started</strong>
 <a href="index.html">Tutorials</a>
 <a href="setup.html">Build and run</a>
+<a href="umfpack.html">Install UMFPACK</a>
 <strong>Initial data</strong>
 <a href="tov.html">Spherical neutron star</a>
 <a href="sbh.html">Single black hole</a>
@@ -46,7 +47,7 @@
 <p>Combine a neutron star on the left with an excised black hole on the right. This example uses a conformally flat metric and a polytropic star.</p>
 <section id="input">
 <h2>Read the input</h2>
-<p>These blocks follow the <a href="../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/BH_m8.4_X0_flat--NS_m1.4_X0_eosK92_d80_lowres.par">full BHNS parameter file</a> in order, omitting comments and inactive stages. The <a href="#run">short check</a> takes only the first value of each schedule. To reconstruct the full run, copy the parameter blocks in order, stopping before “Run a short check”.</p>
+<p>These blocks follow the <a href="../../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/BH_m8.4_X0_flat--NS_m1.4_X0_eosK92_d80_lowres.par">full BHNS parameter file</a> in order, omitting comments and inactive stages. The <a href="#run">short check</a> takes only the first value of each schedule. To reconstruct the full run, copy the parameter blocks in order, stopping before “Run a short check”.</p>
 <h3>Set the orbit</h3>
 <pre class="input">Project = BH_NS_binary_initial_data
 BHNS_separation = 80.
@@ -183,7 +184,7 @@ Eq_B0_U0 = XCTS_flat_excision_Type1_DDM , .*
 Eq_B0_U1 = XCTS_flat_excision_Type1_DDM , .*
 Eq_B0_U2 = XCTS_flat_excision_Type1_DDM , .*</pre>
 <p><code>Elliptic</code> selects the spatial equation solver. With <code>Eq_elliptic_test = no</code>, it skips extra analysis after each sweep and still computes final residuals. In each field assignment, the text before the comma selects a registered equation and boundary condition. The text after it selects the region. The velocity potential <code>phi</code> belongs to the stellar region only.</p>
-<p><code>.*</code> matches all patches. The five gravitational unknowns are the conformal factor ψ, the lapse multiplied by ψ, and the three components of the solved shift vector B₀. The type numbers name implementations in the <a href="../Src/Main/Modules/Physics/Equation/eq_main.c">equation registry</a>. They do not specify accuracy or resolution.</p>
+<p><code>.*</code> matches all patches. The five gravitational unknowns are the conformal factor ψ, the lapse multiplied by ψ, and the three components of the solved shift vector B₀. The type numbers name implementations in the <a href="../../Src/Main/Modules/Physics/Equation/eq_main.c">equation registry</a>. They do not specify accuracy or resolution.</p>
 <h3>Mix the new fields with the previous solution</h3>
 <pre class="input">Eq_update_method = relaxed_scheme
 Eq_update_weight_phi = 0.2
@@ -226,7 +227,7 @@ tail "$run/bhns.log"</pre>
 <h2>Check the first iteration</h2>
 <pre>grep -E 'irreducible_mass|baryonic_mass|BHNS_separation|BHNS_angular_velocity' "$run/bhns_00"/*/BHNS_properties.txt</pre>
 <p>Check both objects in the same properties file. The shortened input holds the stellar surface spherical and the black hole tuning weights at zero. This first iteration cannot establish equilibrium.</p>
-<aside>The original schedule uses 100 iterations at 12 × 12 × 12. Try varying <code>BHNS_separation</code> alone before changing spin or the free data. Inspect <a href="parameters.html#binary">force balance and horizon tuning</a> and read the <a href="../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/readme.txt">BHNS resolution notes</a> before increasing grid size.</aside>
+<aside>The original schedule uses 100 iterations at 12 × 12 × 12. Try varying <code>BHNS_separation</code> alone before changing spin or the free data. Inspect <a href="parameters.html#binary">force balance and horizon tuning</a> and read the <a href="../../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/readme.txt">BHNS resolution notes</a> before increasing grid size.</aside>
 </section>
 <section id="change">
 <h2>Change the model</h2>

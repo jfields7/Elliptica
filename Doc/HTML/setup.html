@@ -14,6 +14,7 @@
 <strong>Getting started</strong>
 <a href="index.html">Tutorials</a>
 <a aria-current="page" href="setup.html">Build and run</a>
+<a href="umfpack.html">Install UMFPACK</a>
 <strong>Initial data</strong>
 <a href="tov.html">Spherical neutron star</a>
 <a href="sbh.html">Single black hole</a>
@@ -29,23 +30,36 @@
 </nav>
 <nav id="topics" aria-label="On this page">
 <strong>On this page</strong>
+<a href="#requirements">Build requirements</a>
 <a href="#build">Build</a>
 <a href="#run">Run a parameter file</a>
 </nav>
 <main id="main">
 <header><small>User guide</small>
 <h1>Build and run</h1></header>
-<p>Start in the Elliptica repository root. The tutorials use a Unix shell and the default executable path.</p>
+<section id="requirements">
+<h2>Build requirements</h2>
+<p>The default configuration uses a Unix shell and the following tools and libraries. Install the development packages so the compiler can find the headers and the linker can find the libraries.</p>
+<ul>
+<li><strong>Build tools.</strong> Use Git to obtain the source and GNU Make to build it.</li>
+<li><strong>C compiler and OpenMP runtime.</strong> The template uses GCC with <code>-fopenmp</code>. If you switch compilers, use the matching OpenMP runtime and compiler flags.</li>
+<li><strong>SuiteSparse with UMFPACK.</strong> The sparse solver needs <code>umfpack.h</code> and <code>libumfpack</code>. If your machine lacks either file, <a href="umfpack.html">install UMFPACK in your home directory</a>.</li>
+<li><strong>BLAS and LAPACK.</strong> The dense solver needs one provider such as OpenBLAS with the <strong>LP64</strong> interface (32-bit integers). An ILP64 library can link successfully and still produce incorrect results or crashes.</li>
+</ul>
+<p>On Debian or Ubuntu, install the default dependencies with</p>
+<pre>sudo apt install build-essential git libsuitesparse-dev libopenblas-dev</pre>
+<p><strong>Silo is optional.</strong> Install the Silo development library with HDF5 support only if you enable <code>Prints/pr_hdf5_silo</code> for 3D output. The template leaves this module disabled.</p>
+</section>
 <section id="build">
 <h2>Build</h2>
-<p>Install GNU Make, Git, a C compiler with OpenMP support, SuiteSparse with UMFPACK, and a BLAS/LAPACK provider such as OpenBLAS. Include development headers and libraries.</p>
+<p>From the Elliptica repository root, create the local build configuration.</p>
 <pre>make MyConfig</pre>
-<p>This copies <a href="Make/MyConfig.example">the configuration template</a> if <code>MyConfig</code> is absent. Check the compiler, <code>SPECIAL_INCS</code> and <code>SPECIAL_LIBS</code> against your installation. For example, the template uses these settings on Linux.</p>
+<p>This copies <a href="../Make/MyConfig.example">the configuration template</a> if <code>MyConfig</code> is absent. Check the compiler, <code>SPECIAL_INCS</code> and <code>SPECIAL_LIBS</code> against your installation. For a local installation, use the <a href="umfpack.html#configure">local include and library paths</a>. For a system installation on Linux, the template uses these settings.</p>
 <pre class="settings">CC = gcc
 SPECIAL_INCS += -I/usr/include/suitesparse
 SPECIAL_LIBS += -lumfpack
 SPECIAL_LIBS += -lopenblas</pre>
-<p>Use one <strong>LP64</strong> LAPACK provider with 32-bit integers. An ILP64 library can link successfully and still produce incorrect results or crashes. Keep the template’s <code>PROJECT</code> entries for the examples below.</p>
+<p>Keep the template’s <code>PROJECT</code> entries for the tutorials, then compile the executable.</p>
 <pre>make -j4</pre>
 <p>The default executable is <code>Exe/elliptica</code>. The four jobs above control compilation. To limit runtime parallelism for these examples, set the following in your shell.</p>
 <pre>export OMP_NUM_THREADS=2
@@ -56,7 +70,7 @@ export OPENBLAS_NUM_THREADS=1</pre>
 <p>Choose a complete input, copy it to a writable directory and edit the copy. Use a path without spaces or shell metacharacters. The output goes beside the input file.</p>
 <pre>run=$(mktemp -d)
 echo "$run"
-cp Doc/star.par "$run/star.par"
+cp Doc/HTML/star.par "$run/star.par"
 ./Exe/elliptica "$run/star.par"</pre>
 <p>Look for “TOV properties” in the terminal and <code>star_00/TOV_Star_00</code> in the temporary directory. Use a persistent directory for results you want to keep.</p>
 <p>Next, <a href="tov.html">inspect the radial profiles</a> or <a href="parameters.html#first">write your own input</a>.</p>

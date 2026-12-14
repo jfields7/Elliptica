@@ -14,6 +14,7 @@
 <strong>Getting started</strong>
 <a href="index.html">Tutorials</a>
 <a href="setup.html">Build and run</a>
+<a href="umfpack.html">Install UMFPACK</a>
 <strong>Initial data</strong>
 <a href="tov.html">Spherical neutron star</a>
 <a href="sbh.html">Single black hole</a>
@@ -44,7 +45,7 @@
 <p>Place two equal-mass black holes on a split cubed-spherical grid. Each has its own excision surface and spin target.</p>
 <section id="input">
 <h2>Read the input</h2>
-<p>These blocks follow the <a href="../Src/Projects/BH_BH_Binary_Initial_Data/BHBH_ParFiles/BH1_m7_X0.0_flat--BH2_m7_X0.0_flat_d55_optim_nab8.par">full BHBH parameter file</a> in order, omitting comments and inactive stages. The <a href="#run">short check</a> takes only the first value of each schedule. To reconstruct the full run, copy the parameter blocks in order, stopping before “Run a short check”.</p>
+<p>These blocks follow the <a href="../../Src/Projects/BH_BH_Binary_Initial_Data/BHBH_ParFiles/BH1_m7_X0.0_flat--BH2_m7_X0.0_flat_d55_optim_nab8.par">full BHBH parameter file</a> in order, omitting comments and inactive stages. The <a href="#run">short check</a> takes only the first value of each schedule. To reconstruct the full run, copy the parameter blocks in order, stopping before “Run a short check”.</p>
 <h3>Set the orbit</h3>
 <pre class="input">Project = BH_BH_binary_initial_data
 BHBH_separation = 55.
@@ -160,7 +161,7 @@ Eq_B0_U0 = XCTS_flat_excision_Type1_DDM , .*
 Eq_B0_U1 = XCTS_flat_excision_Type1_DDM , .*
 Eq_B0_U2 = XCTS_flat_excision_Type1_DDM , .*</pre>
 <p><code>Elliptic</code> selects the spatial equation solver. With <code>Eq_elliptic_test = no</code>, it skips extra analysis after each sweep and still computes final residuals. In each field assignment, the text before the comma selects a registered equation and boundary condition. The text after it selects the region. With two vacuum black holes there is no fluid potential.</p>
-<p><code>.*</code> matches all patches. The five gravitational unknowns are the conformal factor ψ, the lapse multiplied by ψ, and the three components of the solved shift vector B₀. The type numbers name implementations in the <a href="../Src/Main/Modules/Physics/Equation/eq_main.c">equation registry</a>. They do not specify accuracy or resolution.</p>
+<p><code>.*</code> matches all patches. The five gravitational unknowns are the conformal factor ψ, the lapse multiplied by ψ, and the three components of the solved shift vector B₀. The type numbers name implementations in the <a href="../../Src/Main/Modules/Physics/Equation/eq_main.c">equation registry</a>. They do not specify accuracy or resolution.</p>
 <h3>Mix the new fields with the previous solution</h3>
 <pre class="input">Eq_update_method = relaxed_scheme
 Eq_update_weight_psi = 0.2

@@ -109,6 +109,9 @@ table:has(caption) :is(td, th):not(:first-child) { text-align: right }
 .options dt code { font-size: .95rem; background: none; padding: 0 }
 .options dt span { color: var(--muted); font-size: .86rem; font-weight: 500; overflow-wrap: anywhere }
 .options dd { margin: .2rem 0 .85rem; font-size: .96rem }
+.choices { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .5rem; margin-bottom: .35rem }
+.choices b { color: var(--muted); font-size: .86rem }
+.choices code { max-width: 100%; box-sizing: border-box }
 
 @media (max-width: 1120px) {
   body {

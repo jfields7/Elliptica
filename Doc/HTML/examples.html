@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example files · Elliptica</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="mobile"><a href="#contents">Documentation</a><a href="#topics">On this page</a></div>
+<nav id="contents" aria-label="Documentation">
+<a class="brand" href="index.html">Elliptica</a>
+<strong>Getting started</strong>
+<a href="index.html">Tutorials</a>
+<a href="setup.html">Build and run</a>
+<a href="umfpack.html">Install UMFPACK</a>
+<strong>Initial data</strong>
+<a href="tov.html">Spherical neutron star</a>
+<a href="sbh.html">Single black hole</a>
+<a href="sns.html">Single neutron star</a>
+<a href="bhbh.html">Binary black holes</a>
+<a href="nsns.html">Binary neutron stars</a>
+<a href="bhns.html">Black hole and neutron star</a>
+<strong>Reference</strong>
+<a href="parameters.html">Parameter reference</a>
+<a href="eos.html">Equation of state</a>
+<a aria-current="page" href="examples.html">Example files</a>
+<a href="help.html">Restarts and troubleshooting</a>
+</nav>
+<nav id="topics" aria-label="On this page">
+<strong>On this page</strong>
+<a href="#files">Project inputs</a>
+<a href="#adapt">Adapt a copy</a>
+</nav>
+<main id="main">
+<header><small>Reference</small>
+<h1>Example files</h1></header>
+
+
+<p>Choose a system and copy a complete file from its <code>_ParFiles</code> directory. BH means black hole and NS means neutron star. Expand a group to see its inputs and the corresponding <code>Project</code> value.</p>
+<h2 id="files">Project inputs</h2>
+<details>
+<summary>Spherical stars (2)</summary>
+<code>Project = TOV_Star</code>
+<ul>
+<li><a href="../../Src/Projects/TOV_star/TOV_ParFiles/tov_eosSLy_Mns1.4.par">tov_eosSLy_Mns1.4.par</a></li>
+<li><a href="../../Src/Projects/TOV_star/TOV_ParFiles/tov_mass_radius_eosSLy_m1.0_1.4.par">tov_mass_radius_eosSLy_m1.0_1.4.par</a></li>
+</ul>
+</details>
+<details>
+<summary>Single neutron star (3)</summary>
+<code>Project = Single_NS_initial_data</code>
+<ul>
+<li><a href="../../Src/Projects/Single_NS_Initial_Data/SNS_ParFiles/NS_m1.4_O0.0_eosK96.7_optim_nab8.par">NS_m1.4_O0.0_eosK96.7_optim_nab8.par</a></li>
+<li><a href="../../Src/Projects/Single_NS_Initial_Data/SNS_ParFiles/NS_m1.4_O0.0_eosSLy_optim_nab8.par">NS_m1.4_O0.0_eosSLy_optim_nab8.par</a></li>
+<li><a href="../../Src/Projects/Single_NS_Initial_Data/SNS_ParFiles/NS_m1.4_O0.0_eosTabSLy4_optim_nab8.par">NS_m1.4_O0.0_eosTabSLy4_optim_nab8.par</a></li>
+</ul>
+</details>
+<details>
+<summary>Single black hole (6)</summary>
+<code>Project = single_bh_initial_data</code>
+<ul>
+<li><a href="../../Src/Projects/Single_BH_Initial_Data/SBH_ParFiles/ConfKerrSchild_test_EllEq_nosplit.par">ConfKerrSchild_test_EllEq_nosplit.par</a></li>
+<li><a href="../../Src/Projects/Single_BH_Initial_Data/SBH_ParFiles/ConfKerrSchild_test_EllEq_split.par">ConfKerrSchild_test_EllEq_split.par</a></li>
+<li><a href="../../Src/Projects/Single_BH_Initial_Data/SBH_ParFiles/IS_spin0_mass3.par">IS_spin0_mass3.par</a></li>
+<li><a href="../../Src/Projects/Single_BH_Initial_Data/SBH_ParFiles/KerrSchild_test_EllEq_Nosplit.par">KerrSchild_test_EllEq_Nosplit.par</a></li>
+<li><a href="../../Src/Projects/Single_BH_Initial_Data/SBH_ParFiles/KerrSchild_test_EllEq_split.par">KerrSchild_test_EllEq_split.par</a></li>
+<li><a href="../../Src/Projects/Single_BH_Initial_Data/SBH_ParFiles/PGSchild_mass3.par">PGSchild_mass3.par</a></li>
+</ul>
+</details>
+<details>
+<summary>Two neutron stars (5)</summary>
+<code>Project = NS_NS_binary_initial_data</code>
+<ul>
+<li><a href="../../Src/Projects/NS_NS_Binary_Initial_Data/NSNS_ParFiles/NS1_m1.2_O0.01--NS2_m1.6_O-0.01_eosALF2--d50.par">NS1_m1.2_O0.01--NS2_m1.6_O-0.01_eosALF2--d50.par</a></li>
+<li><a href="../../Src/Projects/NS_NS_Binary_Initial_Data/NSNS_ParFiles/NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosK96.7--d50.par">NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosK96.7--d50.par</a></li>
+<li><a href="../../Src/Projects/NS_NS_Binary_Initial_Data/NSNS_ParFiles/NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosK96.7--d50_optim_nab10.par">NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosK96.7--d50_optim_nab10.par</a></li>
+<li><a href="../../Src/Projects/NS_NS_Binary_Initial_Data/NSNS_ParFiles/NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosK96.7--d50_optim_nab8.par">NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosK96.7--d50_optim_nab8.par</a></li>
+<li><a href="../../Src/Projects/NS_NS_Binary_Initial_Data/NSNS_ParFiles/NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosTabSLy4--d50.par">NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosTabSLy4--d50.par</a></li>
+</ul>
+</details>
+<details>
+<summary>Black hole and neutron star (10)</summary>
+<code>Project = BH_NS_binary_initial_data</code>
+<ul>
+<li><a href="../../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/BH_m0.4_X0.0_flat--NS_m1.5_O0.0_eosK92_d30.par">BH_m0.4_X0.0_flat--NS_m1.5_O0.0_eosK92_d30.par</a></li>
+<li><a href="../../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/BH_m2.5_X0.0_flat--NS_m1.5_O0.0_eosK92_d30.par">BH_m2.5_X0.0_flat--NS_m1.5_O0.0_eosK92_d30.par</a></li>
+<li><a href="../../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/BH_m6_Xz0.2_KS_p4--NS_m1.4_O0.0_eosK96.7--d60_optim_nab10.par">BH_m6_Xz0.2_KS_p4--NS_m1.4_O0.0_eosK96.7--d60_optim_nab10.par</a></li>
+<li><a href="../../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/BH_m7_X0.6_flat--NS_m1.6_O-0.01_SLy--d55_optim_nab10.par">BH_m7_X0.6_flat--NS_m1.6_O-0.01_SLy--d55_optim_nab10.par</a></li>
+<li><a href="../../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/BH_m7_X0.6_flat--NS_m1.6_O-0.01_SLy--d55_optim_nab8.par">BH_m7_X0.6_flat--NS_m1.6_O-0.01_SLy--d55_optim_nab8.par</a></li>
+<li><a href="../../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/BH_m7_s0.0_flat--NS_m1.6_O0.0_SLy--d40.par">BH_m7_s0.0_flat--NS_m1.6_O0.0_SLy--d40.par</a></li>
+<li><a href="../../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/BH_m8.4_X0_flat--NS_m1.4_X0_eosK92_d80_lowres.par">BH_m8.4_X0_flat--NS_m1.4_X0_eosK92_d80_lowres.par</a></li>
+<li><a href="../../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/BH_m8.4_Xxyz-0.78_flat--NS_m1.4_Xxyz0.35_eosK92_d80.par">BH_m8.4_Xxyz-0.78_flat--NS_m1.4_Xxyz0.35_eosK92_d80.par</a></li>
+<li><a href="../../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/BH_m8.4_s0.0_KS--NS_m1.6_O0.0_eosK96.7--d80.par">BH_m8.4_s0.0_KS--NS_m1.6_O0.0_eosK96.7--d80.par</a></li>
+<li><a href="../../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/BH_m8.4_s0.0_KS--NS_m1.6_O0.0_eosK96.7--d80_outputs.par">BH_m8.4_s0.0_KS--NS_m1.6_O0.0_eosK96.7--d80_outputs.par</a></li>
+</ul>
+</details>
+<details>
+<summary>Two black holes (1)</summary>
+<code>Project = BH_BH_binary_initial_data</code>
+<ul>
+<li><a href="../../Src/Projects/BH_BH_Binary_Initial_Data/BHBH_ParFiles/BH1_m7_X0.0_flat--BH2_m7_X0.0_flat_d55_optim_nab8.par">BH1_m7_X0.0_flat--BH2_m7_X0.0_flat_d55_optim_nab8.par</a></li>
+</ul>
+</details>
+<details>
+<summary>Poisson problems (4)</summary>
+<code>Project = Poisson0</code>
+<ul>
+<li><a href="../../Src/Projects/Poissons/Poisson0/Poisson0_ParFiles/Poisson_BHBH_splitCS.par">Poisson_BHBH_splitCS.par</a></li>
+<li><a href="../../Src/Projects/Poissons/Poisson0/Poisson0_ParFiles/Poisson_BHNS_splitCS.par">Poisson_BHNS_splitCS.par</a></li>
+<li><a href="../../Src/Projects/Poissons/Poisson0/Poisson0_ParFiles/Poisson_SBH_splitCS.par">Poisson_SBH_splitCS.par</a></li>
+<li><a href="../../Src/Projects/Poissons/Poisson0/Poisson0_ParFiles/Poisson_SNS_splitCS.par">Poisson_SNS_splitCS.par</a></li>
+</ul>
+</details>
+<details>
+<summary>Module tests (2)</summary>
+<code>Project = Modules_Test</code>
+<ul>
+<li><a href="../../Src/Projects/Tests/Modules_Test/MT_ParFiles/test_all_modules_BHNS_SCS.par">test_all_modules_BHNS_SCS.par</a></li>
+<li><a href="../../Src/Projects/Tests/Modules_Test/MT_ParFiles/test_eos_tabular.par">test_eos_tabular.par</a></li>
+</ul>
+</details>
+<h2 id="adapt">Adapt a copy</h2>
+<p>Write one <code>name = value</code> assignment per line. A <code>#</code> starts a comment, including mid-line. Keep bracketed lists such as <code>NS_EoS_Gamma = [2]</code> in the format used by the example. Change existing assignments in place.</p>
+<ul>
+<li>For a binary neutron star, set <code>NS1_baryonic_mass</code> and <code>NS2_baryonic_mass</code> independently. The equal-mass K96.7 example uses 1.4 for both and <code>NSNS_separation = 50.</code></li>
+<li>For a mixed binary, distinguish <code>BH_irreducible_mass</code> from <code>NS_baryonic_mass</code>. The low-resolution example uses 8.4 and 1.4 with <code>BHNS_separation = 80.</code></li>
+<li>For tabulated SLy4, replace the placeholder in <code>NS_EoS_table_path</code> with the absolute path to <a href="../../Src/Main/Modules/Physics/EoS/EoS_Tabulars/eos_tab_SLy4.txt">eos_tab_SLy4.txt</a>. For two stars, set both <code>NS1_EoS_table_path</code> and <code>NS2_EoS_table_path</code>. Keep the column format consistent with the table.</li>
+</ul>
+
+
+</main>
+</body>
+</html>
