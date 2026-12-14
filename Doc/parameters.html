@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing a .par file · Elliptica</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="menu" href="#contents">Contents ↓</a>
+<nav id="contents" aria-label="Documentation">
+<strong>Elliptica</strong>
+<a href="index.html">Tutorials</a>
+<a href="setup.html">Build and run</a>
+<strong>Initial data</strong>
+<a href="tov.html">Spherical neutron star</a>
+<a href="sbh.html">Single black hole</a>
+<a href="sns.html">Single neutron star</a>
+<a href="bhbh.html">Binary black holes</a>
+<a href="nsns.html">Binary neutron stars</a>
+<a href="bhns.html">Black hole and neutron star</a>
+<strong>Reference</strong>
+<a aria-current="page" href="parameters.html">Parameter reference</a>
+<a href="eos.html">Equation of state</a>
+<a href="examples.html">Example files</a>
+<a href="help.html">Restarts and troubleshooting</a>
+<strong>On this page</strong>
+<a href="#first">A complete first file</a>
+<a href="#syntax">Syntax and defaults</a>
+<a href="#project">Projects and prefixes</a>
+<a href="#tov">One star or a sequence</a>
+<a href="#matter">Equation of state</a>
+<a href="#schedule">Build a 3D run</a>
+<a href="#star">Stellar surface and spin</a>
+<a href="#binary">Orbits and black holes</a>
+<a href="#grid">Grid and radial maps</a>
+<a href="#fields">Fields and equations</a>
+<a href="#solver">Solver controls</a>
+<a href="#output">Output and restart</a>
+</nav>
+<main>
+<header><small>Reference</small>
+<h1>Writing a .par file</h1></header>
+
+<p>Start with the nine settings below. Then follow the <a href="sns.html#input">3D input walkthrough</a> to see how the same star acquires a grid, a surface finder and an elliptic solver.</p>
+
+<section id="first">
+<h2>A complete first file</h2>
+<p>Copy these three blocks in order into <code>star.par</code>. Together they form the <a href="star.par">complete input</a>. The headings and explanations stay outside the file.</p>
+<h3>Select the solver</h3>
+<pre class="input">Project = TOV_Star
+grid_set_NS = center</pre>
+<p><code>Project</code> chooses the spherical Tolman–Oppenheimer–Volkoff (TOV) calculation. <code>grid_set_NS</code> identifies the star as the central object. This solver integrates radially, so there are no three-dimensional grid sizes to set.</p>
+<h3>Set the mass and sampling</h3>
+<pre class="input">TOV_star_baryonic_mass = 1.4
+TOV_star_n = 1001</pre>
+<p>The solver varies the central conditions until the integrated baryonic mass reaches 1.4. It then reports the gravitational (ADM) mass. <code>TOV_star_n</code> sets the number of radial samples from center to surface. Use an odd count for Simpson integration. Increasing it changes numerical accuracy while leaving the mass target fixed.</p>
+<h3>Specify the pressure law</h3>
+<pre class="input">NS_EoS_description = K96
+NS_EoS_type = polytropic
+NS_EoS_unit = geo
+NS_EoS_K0 = [96.7]
+NS_EoS_Gamma = [2]</pre>
+<p><code>K96</code> is a label. <code>polytropic</code> selects the law P = Kρ₀<sup>Γ</sup>, where ρ₀ is rest-mass density. <code>geo</code> uses units with G = c = M☉ = 1. The two bracketed lists specify one segment with K = 96.7 and Γ = 2. Doubling the density therefore quadruples the pressure. Edit the coefficients to change the model.</p>
+<p>From the repository root, run the supplied copy in a fresh directory, or substitute the path to your own file.</p>
+<pre>run=$(mktemp -d)
+echo "$run"
+cp Doc/star.par "$run/star.par"
+./Exe/elliptica "$run/star.par"
+tail -1 "$run/star_00/TOV_Star_00/mass.2d"</pre>
+<p>Check that the terminal reports a baryonic mass of 1.4. The last profile row gives the stellar radius and enclosed mass. For a first experiment, change only <code>TOV_star_baryonic_mass</code> to <code>1.3</code>, run again and compare the last row in <code>star_01</code>. The <a href="tov.html#star">original walkthrough</a> uses a different equation of state and resolution, so expect different numbers.</p>
+</section>
+<section id="syntax">
+<h2>Syntax and defaults</h2>
+<ul>
+<li>Use one <code>name = value</code> per line. There are no section headers. A <code>#</code> starts a comment. Spaces and tabs are stripped even inside values. Use unquoted names and paths without whitespace.</li>
+<li>Write numbers as <code>10</code>, <code>0.2</code> or <code>1E-8</code>. Values like <code>auto</code>, <code>yes</code> and <code>none</code> have meaning only for keys that support them. Enter numeric results directly. The file reader does no general arithmetic or shell variable expansion.</li>
+<li>Match the expected list format. EoS coefficients use brackets, field lists use commas, and line coordinates use parentheses. Continue a long line with a backslash immediately followed by a Unix newline. Keep the separating comma.</li>
+</ul>
+<pre>solve_Order = phi,psi,alphaPsi,\
+              B0_U0,B0_U1,B0_U2</pre>
+<p>Names are case-insensitive. <code>solve_Residual</code> and <code>solve_residual</code> collide and a duplicate is an error. Preserve the spelling of values, especially field names and paths. A missing value is an error. A misspelled key can go unused silently.</p>
+<aside><strong>How to tell what is required.</strong> In project code, <code>Pset_default</code> fills an absent key. A placeholder like <code>NA</code> can still be unusable. A plain <code>Pgetd</code>, <code>Pgeti</code> or <code>Pgets</code> needs a number, integer or string when that branch runs. The <code>EZ</code> variants allow a missing key. The values below are examples unless identified as defaults.</aside>
+<p>Check the <a href="../Src/Main/Modules/Text_and_File_Tools/reading_parameter_file.c">file reader</a>, <a href="../Src/Main/Core/parameters.c">parameter database</a> and <a href="../Src/Projects/Single_NS_Initial_Data/sns_main.c">SNS defaults</a> for the implementation.</p>
+</section>
+<section id="project">
+<h2>Projects and prefixes</h2>
+<p>Set <code>Project</code> once. Select the closest <a href="examples.html">complete input</a> before changing the model. Prefixes separate system settings from settings on individual objects. In the source, a prefix such as <code>P_</code> can be supplied by a macro, so search for the suffix too.</p>
+<dl>
+<dt><code>TOV_Star</code></dt><dd>Use <code>TOV_star_</code> for the mass and radial sampling, <code>NS_</code> for the EoS and <code>grid_set_NS = center</code> for placement.</dd>
+<dt><code>Single_NS_initial_data</code> or <code>single_bh_initial_data</code></dt><dd>Use <code>SNS_</code> or <code>SBH_</code> for the system and <code>NS_</code> or <code>BH_</code> for its object. For example, <code>SNS_start_off</code> selects the run source while <code>NS_start_off</code> selects the stellar seed.</dd>
+<dt><code>NS_NS_binary_initial_data</code></dt><dd>Use <code>NSNS_</code> for the orbit. Give each star its own <code>NS1_</code> or <code>NS2_</code> block, including its EoS, even for identical stars.</dd>
+<dt><code>BH_NS_binary_initial_data</code> or <code>BH_BH_binary_initial_data</code></dt><dd>Use <code>BHNS_</code> with <code>BH_</code> and <code>NS_</code>, or <code>BHBH_</code> with <code>BH1_</code> and <code>BH2_</code>.</dd>
+<dt><code>Poisson0</code> or <code>Modules_Test</code></dt><dd>Use the dedicated Poisson grid examples or module test files. In the latter, switches such as <code>Test_Derivative = yes</code> select checks. The stellar physics settings below apply to the initial-data projects.</dd>
+</dl>
+</section>
+<section id="tov">
+<h2>One star or a sequence</h2>
+<p>For one star set <code>TOV_star_baryonic_mass</code> to the target rest mass. The solver determines the ADM mass. To <a href="tov.html#mass">target a gravitational mass</a>, first invert a TOV mass sequence. <code>TOV_star_n</code> sets the radial point count and defaults to 1001. Use an odd number for Simpson integration. Compare results after raising the resolution.</p>
+<p>For a sequence, replace the single mass line with this block. Keep the EoS and the point count unchanged.</p>
+<pre>TOV_star_mass_radius_curve = yes
+TOV_star_baryonic_mass_initial = 1.0
+TOV_star_baryonic_mass_final = 1.4
+TOV_star_baryonic_mass_step = 0.1</pre>
+<p>Use a positive step and an increasing interval. The <a href="../Src/Projects/TOV_star/TOV_main.c">loop</a> takes the ceiling of the interval divided by the step, then adds one sample. An uneven step can overshoot the final mass. Read <a href="tov.html#curve">tov_properties.txt</a> for the sequence.</p>
+</section>
+<section id="matter">
+<h2>Equation of state</h2>
+<p>See <a href="eos.html">EoS settings and table formats</a> for input blocks, supported units and interpolation.</p>
+</section>
+<section id="schedule">
+<h2>Build a 3D run</h2>
+<p>Follow the <a href="sns.html#input">3D walkthrough</a> alongside <a href="sns.par">sns.par</a>. The file replaces the TOV mass key with <code>NS_baryonic_mass</code>, adds a stellar surface, grid, field equations, solver and output, and runs two outer iterations. The resulting data are for checking setup only.</p>
+<pre>run=$(mktemp -d)
+echo "$run"
+cp Doc/sns.par "$run/sns.par"
+OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 ./Exe/elliptica "$run/sns.par"</pre>
+<p>For a second experiment, copy the template to a <strong>new name</strong> and replace the three resolution lines with the following. Leave the surface setting as supplied.</p>
+<pre>n_a = 8(x3)  -&gt; 10(x2)
+n_b = 8(x3)  -&gt; 10(x2)
+n_c = 12(x3) -&gt; 14(x2)</pre>
+<p><code>(x3)</code> repeats a value three times. <code>-&gt;</code> advances to the next value. The longest expanded schedule across <em>all</em> iterative keys determines the normal outer loop length. Shorter ones hold their final value. For this example, <code>NS_surface_type = perfect_s2-&gt;topology_s2</code> changes after one iteration.</p>
+<ul>
+<li>Iteration 0 uses 8 × 8 × 12 and a sphere.</li>
+<li>Iterations 1–2 keep the resolution and find the surface.</li>
+<li>Iterations 3–4 use 10 × 10 × 14 and continue finding the surface.</li>
+</ul>
+<aside>When shortening a binary run, check every active <code>(xN)</code> and <code>-&gt;</code>. A line such as <code>BH_spin_update_weight = 0.(x10)-&gt;0.3</code> schedules eleven values even if the grid specifies two. Plain numeric values stay fixed. TOV sequences use their own mass loop.</aside>
+</section>
+<section id="star">
+<h2>Stellar surface and spin</h2>
+<p>These settings describe SNS. Substitute the object prefix for a binary. A weight of zero freezes the corresponding correction. Smaller positive weights apply the correction more gradually.</p>
+<dl>
+<dt><code>NS_start_off</code> and <code>NS_baryonic_mass</code></dt>
+<dd><code>TOV</code> seeds the star with a spherical solution. Set the desired baryonic mass explicitly. <code>NS_Euler_const_criteria = fix_baryonic_mass</code> adjusts the Euler integration constant toward that target. <code>NS_Euler_const_update_weight</code> scales the adjustment (SNS default 1). Compare <code>NS_baryonic_mass_current</code> with the target in the output.</dd>
+<dt><code>NS_Omega_x</code>, <code>NS_Omega_y</code>, <code>NS_Omega_z</code></dt>
+<dd>Set the stellar rotation vector. All three default to zero in SNS. To tune dimensionless spin, supply <code>NS_chi_x</code>, <code>NS_chi_y</code> and <code>NS_chi_z</code> and enable the correction with a nonzero <code>NS_spin_update_weight</code> (default 0). <code>NS_spin_tolerance</code> defaults to 1E-3. Monitor the corresponding <code>chi_*_current</code> values. Orbital angular velocity is a separate system parameter.</dd>
+<dt><code>NS_surface_type</code> and <code>NS_surface_finder</code></dt>
+<dd><code>perfect_s2</code> assumes a sphere. <code>topology_s2</code> with <code>bisection</code> locates a deformed surface from the enthalpy. <code>NS_surface_Ylm_max_l</code> sets the highest spherical harmonic degree used to represent it (SNS default 1, template 10).</dd>
+<dt><code>NS_enthalpy_allowed_residual</code> and <code>NS_surface_change_threshold</code></dt>
+<dd>The <a href="../Src/Main/Modules/Physics/Star/star_NS_surface.c">surface finder</a> rejects a fit whose enthalpy L2 residual exceeds the allowed value (SNS default 1E-8). The change threshold sets the minimum relative change for a surface update (default 0). <code>NS_enthalpy_update_weight</code> separately mixes the matter update (default 0, template 0.5).</dd>
+<dt><code>NS_adjust_center_method</code> and <code>NS_adjust_center_update_weight</code></dt>
+<dd><code>Taylor_expansion</code> or <code>Interpolation</code> selects how to recenter the stellar fields. The template enables a full correction with weight 1. The SNS default weight is 0.</dd>
+<dt><code>NS_extrapolate_matter_fields</code></dt>
+<dd>Selects the continuation of matter fields outside the fitted surface. The template uses <code>inverse_r_expmr</code>. SNS defaults to <code>inverse_r2_expmAr</code>. See the <a href="../Src/Main/Modules/Physics/Star/star_NS.c">stellar routines</a> for the available falloffs.</dd>
+</dl>
+</section>
+<section id="binary">
+<h2>Orbits and black holes</h2>
+<p>For an equal-mass binary, copy the <a href="../Src/Projects/NS_NS_Binary_Initial_Data/NSNS_ParFiles/NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosK96.7--d50.par">NSNS K96.7 input</a>. To vary separation while holding the matter model fixed, change only <code>NSNS_separation</code> in a new copy. These are selected lines from that file.</p>
+<pre>NSNS_separation = 50.
+NSNS_angular_velocity = auto
+NSNS_P_ADM_control_method = adjust(x_CM,y_CM)
+NSNS_P_ADM_control_update_weight = 0.(x10)-&gt;0.2
+NSNS_P_ADM_control_tolerance = 1E-8
+NSNS_P_ADM_control_threshold = 10</pre>
+<dl>
+<dt>Separation and orbital velocity</dt>
+<dd>Separation sets the coordinate distance between centers. <code>auto</code> estimates the initial orbital angular velocity. A numeric value supplies it directly. Where supported, <code>BHNS_infall_velocity</code> sets the initial radial velocity component. A later tuning step can change an initial value.</dd>
+<dt><code>NS1_force_balance_equation</code> and <code>NS2_force_balance_equation</code></dt>
+<dd><code>none(x4)-&gt;adjust(d/dy:Omega)</code> waits four iterations, then uses force balance along y to adjust orbital angular velocity. <code>NS1_force_balance_update_weight</code> and its NS2 counterpart scale the adjustment. To hold a prescribed frequency, check both stars for active corrections.</dd>
+<dt>ADM momentum control</dt>
+<dd><code>adjust(x_CM,y_CM)</code> shifts the rotation center to reduce net linear momentum. The example waits ten iterations, then applies 20% of the correction. The error must exceed the tolerance and stay below the threshold. <code>NSNS_observe_ADM_P</code> and <code>NSNS_observe_ADM_J</code> select measurement methods for linear and angular momentum. See <a href="../Src/Main/Modules/Physics/System/sys_tune.c">system tuning</a> for the error tests and optional energy and angular momentum controls.</dd>
+</dl>
+<h3>Mass, spin and excision</h3>
+<p>In the <a href="../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/BH_m8.4_X0_flat--NS_m1.4_X0_eosK92_d80_lowres.par">flat BHNS input</a>, <code>BH_irreducible_mass</code> sets the horizon mass target. With <code>BH_tune_BH_radius_criteria = fix_irreducible_mass</code>, the code adjusts the excision radius. <code>BH_chi_x</code>, <code>BH_chi_y</code> and <code>BH_chi_z</code> set the dimensionless spin target.</p>
+<pre>BH_radius_update_weight = 0.(x10)-&gt;0.3
+BH_spin_update_weight = 0.(x10)-&gt;0.3
+BH_mass_tolerance = 1E-8
+BH_spin_tolerance = 1E-8</pre>
+<p>The weights delay radius and spin corrections, then damp them. The tolerances set how closely to match each target. To freeze a correction later, end its schedule with <code>-&gt;0.</code> after specifying how long the active stage lasts.</p>
+<p>Keep <code>BH_start_off</code>, <code>BH_Eq_inner_BC_fields</code>, <code>BH_Eq_inner_BC_alpha</code> (lapse) and <code>BH_Eq_inner_BC_beta</code> (shift) consistent with the chosen geometry. Compare the flat input’s <code>IsoSchild</code> seed and <code>none</code> lapse option with the <a href="../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/BH_m6_Xz0.2_KS_p4--NS_m1.4_O0.0_eosK96.7--d60_optim_nab10.par">curved input</a> using <code>CloseKerrSchild</code>, a weighted Kerr–Schild lapse and <code>BH_RollOff_*</code> settings that control spatial attenuation.</p>
+</section>
+<section id="grid">
+<h2>Grid and radial maps</h2>
+<dl>
+<dt><code>grid_kind</code> and placement</dt>
+<dd>Match the objects in <code>SplitCubedSpherical(NS)</code>, <code>(BH)</code>, <code>(NS+NS)</code>, <code>(BH+NS)</code> or <code>(BH+BH)</code>. Use <code>grid_set_NS = center</code> in SNS. The mixed example sets <code>grid_set_NS = left</code> and <code>grid_set_BH = right,excised</code>. Excision removes the black hole interior from the solve.</dd>
+<dt><code>grid_central_box_length</code> and <code>grid_around_box_length</code></dt>
+<dd>In <a href="../Src/Projects/Single_NS_Initial_Data/sns_initialize.c">SNS initialization</a>, <code>auto</code> uses 0.2 and 3 times the minimum stellar radius respectively. Binary files use object-specific keys such as <code>grid_NS1_central_box_length</code>. <code>grid_outermost_radius</code> sets the outer boundary. <code>grid_verbose = yes</code> requests extra grid information.</dd>
+<dt><code>n_a</code>, <code>n_b</code>, <code>n_c</code></dt>
+<dd>Requested point counts along local directions. On cubed-spherical faces the first two span the face and the third runs radially. <code>grid_SplitCS_max_n_a</code>, <code>grid_SplitCS_max_n_b</code> and <code>grid_SplitCS_max_n_c</code> cap points per subdomain in each direction. Use caps greater than two. A request for 24 with cap 12 gives two subdivisions of 12. Integer division can reduce the total, so choose divisible counts.</dd>
+<dt><code>grid_SplitCS_around_radial_map</code></dt>
+<dd>Omit for the standard linear map on eligible object-surrounding patches. <code>log</code> spaces points logarithmically in the mapped coordinate. <code>stretch</code> uses an exponential map and requires a positive <code>grid_SplitCS_around_radial_map_alpha</code>. Small positive values approach linear spacing. Larger ones concentrate resolution toward the inner side. This setting affects the <code>_around</code> patches selected in the <a href="../Src/Main/Modules/Manifold/cubed_spherical_coordinate.c">coordinate implementation</a>.</dd>
+</dl>
+</section>
+<section id="fields">
+<h2>Fields and equations</h2>
+<p>Use a consistent formulation from a complete example. A change from flat to curved free data affects the metric, its derivatives, the equations and the boundary conditions together.</p>
+<dl>
+<dt><code>SYS_initialize</code> and <code>SYS_initialize_fields</code></dt>
+<dd>The first chooses the seed solution, for example <code>TOV</code>, <code>TOV+TOV</code> or <code>TOV+IsoSchild</code>. The second selects the fields to initialize. <code>XCTS</code> denotes the extended conformal thin sandwich formulation.</dd>
+<dt><code>Free_data_conformal_metric</code>, <code>Free_data_conformal_Christoffel_symbol</code>, <code>Free_data_conformal_Ricci</code></dt>
+<dd>Specify the conformal geometry, its connection and curvature. The template sets all three to <code>flat</code> and <code>Free_data_trK = zero</code> for vanishing trace of the extrinsic curvature.</dd>
+<dt><code>ADM_*</code> and <code>Tij_*</code></dt>
+<dd><code>ADM_constraints_method = from_scratch</code> requests direct constraint evaluation. <code>ADM_B1I_form</code> selects the background shift contribution (<code>zero</code> for this isolated star, <code>inspiral</code> in the binary examples). <code>ADM_compute_adm_Kuu_method = use_AIJ</code> constructs the extrinsic curvature using its trace-free part. <code>Tij_NS_decomposition = XCTS</code> and <code>Tij_NS_gConf = general</code> select the matter source decomposition and conformal metric treatment.</dd>
+<dt><code>Eq_type = Elliptic</code> and <code>Eq_</code> entries</dt>
+<dd>Each field takes an equation identifier and a region. In <code>Eq_phi = XCTS_curve_Type3_DDM, NS</code>, the fluid potential is solved inside the star. The pattern <code>.*</code> selects all patches. <code>psi</code> is the conformal factor, <code>alphaPsi</code> is lapse times conformal factor and <code>B0_U0</code> through <code>B0_U2</code> are the three solved shift components. Use identifiers from the <a href="../Src/Main/Modules/Physics/Equation/eq_main.c">equation registry</a>.</dd>
+<dt><code>solve_Order</code></dt>
+<dd>List field names in sweep order. Match each to its equation, region and update weight. NSNS solves <code>phi1</code> on NS1 and <code>phi2</code> on NS2, with <code>Eq_alias_field_phi1 = phi</code> and <code>Eq_alias_field_phi2 = phi</code> mapping both to the local field.</dd>
+<dt>Numerical methods</dt>
+<dd>SNS defaults to <code>Spectral</code> for <code>Derivative_Method</code>, <code>Interpolation_Method</code> and <code>dF/du_for_Newton_Method</code> (Jacobian construction). <code>Fourier_Transformation_Method = RFT</code> uses the regular Fourier transform for expansion coefficients. The short template relies on those defaults.</dd>
+</dl>
+</section>
+<section id="solver">
+<h2>Solver controls</h2>
+<p>In <a href="sns.par">sns.par</a>, two outer iterations each perform one sweep of six fields, with at most one Newton step per field. Decide which part of the solve to change before increasing a limit.</p>
+<ol>
+<li><strong>Outer iterations</strong> advance the <a href="#schedule">parameter schedules</a> and update the model and grid.</li>
+<li><strong>Equation sweeps</strong> repeat <code>solve_Order</code> up to <code>solve_Max_Iteration</code> times per outer solve. <code>Eq_elliptic_test = yes</code> requests residual analysis after each sweep.</li>
+<li><strong>Newton steps</strong> correct an individual field. <code>solve_Max_Newton_Step</code> caps those corrections. In SNS, zero skips them. A maximum-step message is expected with a cap of one and does not establish convergence.</li>
+</ol>
+<h3>Residuals and relaxation</h3>
+<p>The <a href="../Src/Projects/Single_NS_Initial_Data/sns_solve_eqs.c">SNS stopping test</a> continues while any patch’s RMS residual exceeds both <code>solve_residual</code> and <code>solve_residual_factor</code> times that patch’s initial residual, subject to the step cap. With 1E-10, 1E-5 and an initial residual of 1E-3, that patch stops requesting steps at 1E-8. Check the constraint diagnostics independently.</p>
+<p><code>solve_Newton_Update_Weight</code> scales the Newton correction (default 1). A field-specific key such as <code>solve_Newton_Update_Weight_psi</code> overrides it. Separately, <code>Eq_update_method = relaxed_scheme</code> mixes the fields <em>after</em> a sweep. With <code>Eq_update_weight_psi = 0.2</code>, the <a href="../Src/Main/Modules/Physics/Equation/eq_solve.c">field update</a> keeps 80% of the old ψ and 20% of the solved ψ. Weight 1 accepts the full solution.</p>
+<h3>Linear solver</h3>
+<p><code>solve_Method = DDM_Schur_Complement</code> couples subdomains through an interface solve. These options apply to the <a href="../Src/Main/Modules/Maths/Equation_Solvings/solve_eqs_ddm_schur_complement.c">Schur solver in this checkout</a>.</p>
+<dl>
+<dt><code>solve_ddm_schur_patch_solver</code></dt>
+<dd><code>lapack_dense</code> (default) uses dense patch factors. <code>umfpack</code> selects sparse patch solves. <code>solve_UMFPACK_size = 1</code> selects long indices for UMFPACK. <code>solve_UMFPACK_refinement_step = 0</code> disables iterative refinement where this setting applies.</dd>
+<dt><code>solve_ddm_schur_S_reuse</code></dt>
+<dd><code>yes</code> (default) reuses a prior factorization as a GMRES preconditioner. <code>no</code> disables reuse. <code>solve_ddm_schur_S_reuse_tolerance</code> defaults to 1E-12 and <code>solve_ddm_schur_S_reuse_max_iter</code> to 15. These control the linear solve inside a Newton step.</dd>
+<dt><code>solve_ddm_schur_thread_cap</code></dt>
+<dd>Fraction of available OpenMP threads for selected parallel work. SNS defaults to 1. With eight threads, 0.5 requests four. Choose a fraction that leaves at least one thread.</dd>
+</dl>
+</section>
+<section id="output">
+<h2>Output and restart</h2>
+<p>In SNS, <code>txt_output_0d = ham,mom,eq_residual</code> writes per-patch norms of Hamiltonian and momentum constraints and field residuals. To add a line and plane through each patch, append these four new keys to the template.</p>
+<pre>txt_output_1d = ^psi
+txt_output_1d_line = (X,0.5,0.5)
+txt_output_2d = ^psi
+txt_output_2d_plane = (X,Y,0.5)</pre>
+<p><code>^psi</code> matches names beginning with <code>psi</code>, including <code>psi_eq_residual</code>. Letters vary along local axes. Numbers specify reference positions from 0 to 1 within each patch. The <a href="../Src/Main/Modules/Prints/pr_for_fields.c">writer</a> samples grid points. Check the headers of <code>*_1d.txt</code> and <code>*_2d.txt</code> in <code>Diagnostics_00</code> for the selected coordinates and fields.</p>
+<p><code>checkpoint_every = 0h</code> writes at every opportunity, <code>1h</code> specifies a minimum interval of one hour and <code>never</code> disables writing. <code>checkpoint_save</code> lists the saved fields. Keep the project default for a restartable state.</p>
+<aside><strong>Testing an edit?</strong> Give each independent run a new filename or directory. <code>SNS_start_off = parameter_file</code> can still resume from a previous run. For an explicit restart, use <code>SNS_start_off = checkpoint_file</code>, set <code>checkpoint_file_path</code> and use <code>modify:</code> for overrides. See <a href="help.html#restart">the restart example</a>.</aside>
+<p><a href="#first">Back to the first file ↑</a> · <a href="examples.html">Browse all project examples</a></p>
+</section>
+
+
+</main>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restarts and troubleshooting · Elliptica</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="menu" href="#contents">Contents ↓</a>
+<nav id="contents" aria-label="Documentation">
+<strong>Elliptica</strong>
+<a href="index.html">Tutorials</a>
+<a href="setup.html">Build and run</a>
+<strong>Initial data</strong>
+<a href="tov.html">Spherical neutron star</a>
+<a href="sbh.html">Single black hole</a>
+<a href="sns.html">Single neutron star</a>
+<a href="bhbh.html">Binary black holes</a>
+<a href="nsns.html">Binary neutron stars</a>
+<a href="bhns.html">Black hole and neutron star</a>
+<strong>Reference</strong>
+<a href="parameters.html">Parameter reference</a>
+<a href="eos.html">Equation of state</a>
+<a href="examples.html">Example files</a>
+<a aria-current="page" href="help.html">Restarts and troubleshooting</a>
+<strong>On this page</strong>
+<a href="#restart">Checkpoints</a>
+<a href="#help">Troubleshooting</a>
+</nav>
+<main>
+<header><small>User guide</small>
+<h1>Restarts and troubleshooting</h1></header>
+<section id="restart">
+<h2>Checkpoints</h2>
+<p>In SNS, <code>checkpoint_every = 0h</code> writes at every checkpoint opportunity. A positive interval such as <code>1h</code> sets a minimum elapsed time in hours. Set <code>never</code> to disable writes.</p>
+<p><strong>For a fresh SNS calculation, use a new file stem or directory.</strong> Even with <code>SNS_start_off = parameter_file</code>, <a href="../Src/Projects/Single_NS_Initial_Data/sns_initialize.c">SNS initialization</a> checks the previous numbered run for a complete checkpoint. Look for <code>checkpoint file found at</code> in the log.</p>
+<p>To select a particular SNS checkpoint, edit a copy of its input as shown below. Replace the path with the actual file. Saved parameters take precedence on restart. Use <code>modify:</code> for intentional overrides.</p>
+<pre>SNS_start_off = checkpoint_file
+checkpoint_file_path = /absolute/path/to/checkpoint.dat
+modify:checkpoint_every = 1h</pre>
+<p>Keep a copy of the checkpoint and parameter file before changing settings. See the <a href="../Src/Main/Modules/Checkpoint/checkpoint.c">checkpoint implementation</a> for file selection and saved parameters.</p>
+</section>
+<section id="help">
+<h2>Troubleshooting</h2>
+<dl>
+<dt><strong>Missing headers or unresolved symbols during the build</strong></dt>
+<dd>Check the SuiteSparse include directory and UMFPACK link flag. For missing LAPACK routines such as <code>dgetrf</code>, check the LP64 provider in <code>MyConfig</code>. See the <a href="../README.md">README</a> for library alternatives and Schur solver options.</dd>
+<dt><strong>Project unavailable</strong></dt>
+<dd>Compare the input’s <code>Project</code> with a shipped example. Check that its directory appears in the <code>PROJECT</code> list in <code>MyConfig</code>, then rebuild.</dd>
+<dt><strong>Unexpected results after editing an input</strong></dt>
+<dd>Check the log for a restart and inspect the saved parameter snapshot. Verify that a comment has not disabled a resolution stage.</dd>
+<dt><strong>Job runs out of memory</strong></dt>
+<dd>Start with a smaller grid and fewer threads. The <a href="../Src/Projects/BH_NS_Binary_Initial_Data/BHNS_ParFiles/readme.txt">BHNS notes</a> estimate about 100 GB at 22 × 22 × 22 for one excised UMFPACK configuration. Memory varies with grid and solver.</dd>
+</dl>
+<p><a href="setup.html#build">Back to build instructions ↑</a></p>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elliptica tutorials</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="menu" href="#contents">Contents ↓</a>
+<nav id="contents" aria-label="Documentation">
+<strong>Elliptica</strong>
+<a aria-current="page" href="index.html">Tutorials</a>
+<a href="setup.html">Build and run</a>
+<strong>Initial data</strong>
+<a href="tov.html">Spherical neutron star</a>
+<a href="sbh.html">Single black hole</a>
+<a href="sns.html">Single neutron star</a>
+<a href="bhbh.html">Binary black holes</a>
+<a href="nsns.html">Binary neutron stars</a>
+<a href="bhns.html">Black hole and neutron star</a>
+<strong>Reference</strong>
+<a href="parameters.html">Parameter reference</a>
+<a href="eos.html">Equation of state</a>
+<a href="examples.html">Example files</a>
+<a href="help.html">Restarts and troubleshooting</a>
+</nav>
+<main>
+<header><small>User guide</small>
+<h1>Elliptica tutorials</h1></header>
+<p>Each calculation starts with a plain-text <code>.par</code> file. Its <code>Project</code> line selects the solver. Each tutorial walks through the active settings in file order. Run the shell commands from the repository root.</p>
+<aside><strong>First run?</strong> <a href="setup.html">Build Elliptica</a>, then start with the <a href="tov.html">spherical star</a>. If you already have a model in mind, go straight to its tutorial.</aside>
+<h2>Choose a system</h2>
+<ol class="lessons">
+<li><a href="tov.html"><b>Spherical neutron star</b><span>Solve the TOV equations, inspect radial profiles and plot a mass–radius curve.</span></a></li>
+<li><a href="sbh.html"><b>Single black hole</b><span>Check an analytic solution and see how excision changes the grid.</span></a></li>
+<li><a href="sns.html"><b>Single neutron star</b><span>Build a 3D model from a TOV seed and read the constraint diagnostics.</span></a></li>
+<li><a href="bhbh.html"><b>Binary black holes</b><span>Set two horizon masses and spins, then follow the corrections.</span></a></li>
+<li><a href="nsns.html"><b>Binary neutron stars</b><span>Configure both stellar models and the orbital separation.</span></a></li>
+<li><a href="bhns.html"><b>Black hole and neutron star</b><span>Combine an excision boundary with a stellar surface.</span></a></li>
+</ol>
+<h2>Common tasks</h2>
+<ul>
+<li><a href="parameters.html#first">Write a parameter file</a> or <a href="examples.html">browse all 33 examples</a>.</li>
+<li><a href="tov.html#mass">Choose a gravitational mass</a> for a neutron star.</li>
+<li><a href="eos.html#tables">Load an EoS table</a> and check its units.</li>
+<li><a href="parameters.html#schedule">Change resolution</a> or <a href="parameters.html#solver">tune the solver</a>.</li>
+<li><a href="help.html#restart">Resume a checkpoint</a> or <a href="help.html#help">diagnose a failed run</a>.</li>
+</ul>
+
+</main>
+</body>
+</html>

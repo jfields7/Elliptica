@@ -1,0 +1,82 @@
+# Two outer iterations to check setup. Use a fresh filename to avoid resuming.
+Project = Single_NS_initial_data
+SNS_start_off = parameter_file
+checkpoint_every = 0h
+
+# Same matter model as star.par. The 3D project uses a different mass key.
+NS_baryonic_mass = 1.4
+NS_EoS_description = K96
+NS_EoS_type = polytropic
+NS_EoS_unit = geo
+NS_EoS_K0 = [96.7]
+NS_EoS_Gamma = [2]
+NS_Omega_x = 0.
+NS_Omega_y = 0.
+NS_Omega_z = 0.
+
+# Begin with a sphere, then locate the stellar surface.
+NS_surface_type = perfect_s2->topology_s2
+NS_surface_finder = bisection
+NS_surface_Ylm_max_l = 10
+NS_enthalpy_update_weight = 0.5
+NS_Euler_const_criteria = fix_baryonic_mass
+NS_adjust_center_update_weight = 1.
+NS_extrapolate_matter_fields = inverse_r_expmr
+
+# Start from a TOV solution with conformally flat free data.
+NS_start_off = TOV
+SYS_initialize = TOV
+SYS_initialize_fields = XCTS
+Free_data_conformal_metric = flat
+Free_data_conformal_Christoffel_symbol = flat
+Free_data_conformal_Ricci = flat
+Free_data_trK = zero
+ADM_constraints_method = from_scratch
+ADM_B1I_form = zero
+ADM_compute_adm_Kuu_method = use_AIJ
+Tij_NS_decomposition = XCTS
+Tij_NS_gConf = general
+
+# Local grid directions and maximum points per patch
+grid_kind = SplitCubedSpherical(NS)
+grid_set_NS = center
+grid_around_box_length = auto
+grid_central_box_length = auto
+grid_outermost_radius = 1E5
+grid_verbose = no
+n_a = 8(x2)
+n_b = 8(x2)
+n_c = 12(x2)
+grid_SplitCS_max_n_a = 40
+grid_SplitCS_max_n_b = 40
+grid_SplitCS_max_n_c = 40
+
+# Each field selects an equation and the region where it is solved.
+Eq_type = Elliptic
+Eq_elliptic_test = no
+Eq_phi = XCTS_curve_Type3_DDM, NS
+Eq_psi = XCTS_curve_excision_Type1_DDM, .*
+Eq_alphaPsi = XCTS_curve_excision_Type2_DDM, .*
+Eq_B0_U0 = XCTS_flat_excision_Type1_DDM, .*
+Eq_B0_U1 = XCTS_flat_excision_Type1_DDM, .*
+Eq_B0_U2 = XCTS_flat_excision_Type1_DDM, .*
+
+# Mix 20% of each new solution into the previous field.
+Eq_update_method = relaxed_scheme
+Eq_update_weight_phi = 0.2
+Eq_update_weight_psi = 0.2
+Eq_update_weight_alphaPsi = 0.2
+Eq_update_weight_B0_U0 = 0.2
+Eq_update_weight_B0_U1 = 0.2
+Eq_update_weight_B0_U2 = 0.2
+
+# One equation sweep per outer iteration, at most one Newton step per field.
+solve_Order = phi,psi,alphaPsi,B0_U0,B0_U1,B0_U2
+solve_Newton_Update_Weight = 1.
+solve_residual = 1E-10
+solve_residual_factor = 1E-5
+solve_Max_Iteration = 1
+solve_Max_Newton_Step = 1
+solve_Method = DDM_Schur_Complement
+solve_UMFPACK_refinement_step = 0
+txt_output_0d = ham,mom,eq_residual

@@ -76,6 +76,12 @@ use `modify:<parameter> = <value>` to change them.
 
 # Run
 
+Open the [tutorials](Doc/index.html) locally in a browser. Choose a single star,
+black hole, or binary system for a short run with output checks.
+Use the [TOV tutorial](Doc/tov.html#mass) to choose a neutron star’s gravitational mass.
+See the [parameter reference](Doc/parameters.html), [equations of state](Doc/eos.html)
+and [example files](Doc/examples.html) to customize your model.
+
 In each project there is a directory named `XXXX_ParFiles`, where `XXXX` denotes the project name,
 e.g., `NSNS_ParFiles`.
 One can find various parameter files for different gravitational systems.

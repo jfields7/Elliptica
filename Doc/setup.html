@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build and run · Elliptica</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="menu" href="#contents">Contents ↓</a>
+<nav id="contents" aria-label="Documentation">
+<strong>Elliptica</strong>
+<a href="index.html">Tutorials</a>
+<a aria-current="page" href="setup.html">Build and run</a>
+<strong>Initial data</strong>
+<a href="tov.html">Spherical neutron star</a>
+<a href="sbh.html">Single black hole</a>
+<a href="sns.html">Single neutron star</a>
+<a href="bhbh.html">Binary black holes</a>
+<a href="nsns.html">Binary neutron stars</a>
+<a href="bhns.html">Black hole and neutron star</a>
+<strong>Reference</strong>
+<a href="parameters.html">Parameter reference</a>
+<a href="eos.html">Equation of state</a>
+<a href="examples.html">Example files</a>
+<a href="help.html">Restarts and troubleshooting</a>
+<strong>On this page</strong>
+<a href="#build">Build</a>
+<a href="#run">Run a parameter file</a>
+</nav>
+<main>
+<header><small>User guide</small>
+<h1>Build and run</h1></header>
+<p>Start in the Elliptica repository root. The tutorials use a Unix shell and the default executable path.</p>
+<section id="build">
+<h2>Build</h2>
+<p>Install GNU Make, Git, a C compiler with OpenMP support, SuiteSparse with UMFPACK, and a BLAS/LAPACK provider such as OpenBLAS. Include development headers and libraries.</p>
+<pre>make MyConfig</pre>
+<p>This copies <a href="Make/MyConfig.example">the configuration template</a> if <code>MyConfig</code> is absent. Check the compiler, <code>SPECIAL_INCS</code> and <code>SPECIAL_LIBS</code> against your installation. For example, the template uses these settings on Linux.</p>
+<pre>CC = gcc
+SPECIAL_INCS += -I/usr/include/suitesparse
+SPECIAL_LIBS += -lumfpack
+SPECIAL_LIBS += -lopenblas</pre>
+<p>Use one <strong>LP64</strong> LAPACK provider with 32-bit integers. An ILP64 library can link successfully and still produce incorrect results or crashes. Keep the template’s <code>PROJECT</code> entries for the examples below.</p>
+<pre>make -j4</pre>
+<p>The default executable is <code>Exe/elliptica</code>. The four jobs above control compilation. To limit runtime parallelism for these examples, set the following in your shell.</p>
+<pre>export OMP_NUM_THREADS=2
+export OPENBLAS_NUM_THREADS=1</pre>
+</section>
+<section id="run">
+<h2>Run a parameter file</h2>
+<p>Choose a complete input, copy it to a writable directory and edit the copy. Use a path without spaces or shell metacharacters. The output goes beside the input file.</p>
+<pre>run=$(mktemp -d)
+echo "$run"
+cp Doc/star.par "$run/star.par"
+./Exe/elliptica "$run/star.par"</pre>
+<p>Look for “TOV properties” in the terminal and <code>star_00/TOV_Star_00</code> in the temporary directory. Use a persistent directory for results you want to keep.</p>
+<p>Next, <a href="tov.html">inspect the radial profiles</a> or <a href="parameters.html#first">write your own input</a>.</p>
+</section>
+
+</main>
+</body>
+</html>

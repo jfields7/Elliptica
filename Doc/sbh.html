@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single black hole · Elliptica</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="menu" href="#contents">Contents ↓</a>
+<nav id="contents" aria-label="Documentation">
+<strong>Elliptica</strong>
+<a href="index.html">Tutorials</a>
+<a href="setup.html">Build and run</a>
+<strong>Initial data</strong>
+<a href="tov.html">Spherical neutron star</a>
+<a aria-current="page" href="sbh.html">Single black hole</a>
+<a href="sns.html">Single neutron star</a>
+<a href="bhbh.html">Binary black holes</a>
+<a href="nsns.html">Binary neutron stars</a>
+<a href="bhns.html">Black hole and neutron star</a>
+<strong>Reference</strong>
+<a href="parameters.html">Parameter reference</a>
+<a href="eos.html">Equation of state</a>
+<a href="examples.html">Example files</a>
+<a href="help.html">Restarts and troubleshooting</a>
+<strong>On this page</strong>
+<a href="#input">Read the input</a>
+<a href="#mesh">Build the excised grid</a>
+<a href="#checks">Understand the analytic check</a>
+<a href="#run">Run a short check</a>
+<a href="#results">Inspect the analytic solution</a>
+<a href="#change">Change the model</a>
+</nav>
+<main>
+<header><small>Tutorial 2 of 6</small>
+<h1>Single black hole</h1></header>
+<p>Use an isolated, nonspinning black hole to check excision and constraint diagnostics against a known mass.</p>
+<section id="input">
+<h2>Read the input</h2>
+<p>These blocks follow the <a href="../Src/Projects/Single_BH_Initial_Data/SBH_ParFiles/IS_spin0_mass3.par">full SBH parameter file</a> in order, omitting comments and inactive stages. The <a href="#run">short check</a> takes only the first value of each schedule. To reconstruct the full run, copy the parameter blocks in order, stopping before “Run a short check”.</p>
+<h3>Select an analytic solution</h3>
+<pre class="input">Project = single_bh_initial_data
+SBH_start_off = parameter_file
+SYS_initialize = one_exact_IsoSchild
+SYS_initialize_fields = XCTS</pre>
+<p><code>Project</code> chooses the single black hole driver. <code>parameter_file</code> requests a run from these settings. <code>one_exact_IsoSchild</code> supplies an exact Schwarzschild solution in isotropic coordinates. <code>XCTS</code> initializes the fields of the extended conformal thin sandwich formulation.</p>
+<h3>Set the horizon mass and shape</h3>
+<pre class="input">BH_irreducible_mass = 3
+BH_start_off = IsoSchild
+BH_surface_type = perfect_s2
+BH_surface_Ylm_max_l = 15</pre>
+<p>The irreducible mass measures the horizon area A through Mᵢᵣᵣ = √(A/16π). For this nonrotating solution the mass is 3. <code>IsoSchild</code> selects the same seed for the object. <code>perfect_s2</code> fixes a sphere. The harmonic cutoff of 15 limits the angular representation and does not introduce a deformation.</p>
+<h3>Evaluate the constraints</h3>
+<pre class="input">adm_constraints_method = from_scratch,from_identities
+adm_B1I_form = zero
+adm_compute_adm_Kuu_method = use_AIJ
+adm_compute_AConfIJ = SCTT_MConfIJ0
+Tij_NS_decomposition = XCTS
+Tij_NS_gConf = general</pre>
+<p>The first line requests two evaluations of the Hamiltonian and momentum constraints. <code>from_scratch</code> uses the spatial data directly. <code>from_identities</code> uses identities involving the conformal trace-free curvature. Comparing them checks the two calculations.</p>
+<p>The background shift term is zero. <code>use_AIJ</code> reconstructs the extrinsic curvature from its trace and trace-free part. <code>SCTT_MConfIJ0</code> computes that conformal trace-free part with the shift as vector potential and a zero freely specified tensor. The two <code>Tij_NS</code> selectors specify the XCTS matter formulation and general conformal metric handling. This vacuum example has no neutron star.</p>
+<h3>Decide what to save</h3>
+<pre class="input">checkpoint_every = never
+checkpoint_save = psi</pre>
+<p><code>never</code> disables checkpoint writes. The field list would save only the conformal factor ψ if writing were enabled. The original line ends with <code>#0h</code>, which is a comment.</p>
+<h2 id="mesh">Build the excised grid</h2>
+<h3>Keep the analytic geometry consistent</h3>
+<pre class="input">Free_data_conformal_metric = IsoSchild
+Free_data_conformal_Christoffel_symbol = IsoSchild
+Free_data_conformal_Ricci = IsoSchild
+Free_data_trK = IsoSchild</pre>
+<p>These four lines take the conformal metric, its connection, its Ricci curvature and the trace of the extrinsic curvature from the same isotropic Schwarzschild prescription. Changing only one would spoil the comparison with the analytic data.</p>
+<h3>Place the inner and outer boundaries</h3>
+<pre class="input">grid_kind = SplitCubedSpherical(BH)
+grid_set_BH = center,excised
+grid_central_box_length = 1
+grid_box_length_ratio_BH = 0.5
+grid_around_box_length = 20
+grid_outermost_radius = 1E5
+grid_verbose = no</pre>
+<p>The split cubed-spherical grid centers the hole and omits the interior. In <a href="../Src/Projects/Single_BH_Initial_Data/sbh_initialize.c">this initialization path</a> the central box length is 1 and the surrounding box length is 20. The separate ratio is used by other grid construction paths. The outer radius is 100,000 in code units. <code>no</code> suppresses verbose grid messages.</p>
+<h3>Follow the six grid stages</h3>
+<pre class="input">grid_SplitCS_max_n_a = 5-&gt;10-&gt;15-&gt;20-&gt;25-&gt;30
+grid_SplitCS_max_n_b = 5-&gt;10-&gt;15-&gt;20-&gt;25-&gt;30
+grid_SplitCS_max_n_c = 5-&gt;10-&gt;15-&gt;20-&gt;25-&gt;30
+n_a = 10-&gt;15-&gt;20-&gt;25-&gt;30
+n_b = 10-&gt;15-&gt;20-&gt;25-&gt;30
+n_c = 10-&gt;15-&gt;20-&gt;25-&gt;30</pre>
+<p>Each arrow advances one outer iteration. The first three lines cap points per subdomain along a, b and c. The last three request total counts in those directions. At the first stage a request of 10 with a cap of 5 creates two subdivisions per direction. The cap schedules contain six values, so the five-value point schedules hold 30 for the sixth stage. The last two stages therefore compare caps 25 and 30 at the same requested resolution.</p>
+<h2 id="checks">Understand the analytic check</h2>
+<h3>Identify the inactive solver controls</h3>
+<pre class="input">SBH_skip_eq_solve = yes
+solve_Order = alpha
+solve_Newton_Update_Weight = 1.0
+solve_Residual = 1E-20
+solve_Max_Iteration = 1
+solve_Max_Newton_Step = 1
+solve_Method = DDM_Schur_Complement</pre>
+<p><code>SBH_skip_eq_solve = yes</code> returns before the <a href="../Src/Projects/Single_BH_Initial_Data/sbh_solve_eqs.c">equation solve</a>. The remaining lines describe a lapse (α) solve with full Newton weight, a 1E-20 residual target, one sweep, one Newton step and Schur domain decomposition. None sets the accuracy of this analytic check. To test an elliptic solve use a complete elliptic test input from the <a href="examples.html">single black hole examples</a>.</p>
+<h3>Compute derivatives and interpolate</h3>
+<pre class="input">Derivative_Method = Spectral
+Interpolation_Method = Spectral
+Fourier_Transformation_Method = RFT
+dF/du_for_Newton_Method = Spectral</pre>
+<p>Spectral differentiation uses the polynomial expansion on each patch. Spectral interpolation evaluates that expansion at new points, for example after a grid change. <code>RFT</code> selects the regular Fourier transform for expansion coefficients. The last line selects spectral differentiation for the Newton Jacobian, the derivative of equation residuals with respect to field values.</p>
+<h3>Select the diagnostics</h3>
+<pre class="input">txt_output_0d = ham,mom
+silo_output_3d = ham.+,mom.+,Ricci,^dpsi_D,psi</pre>
+<p><code>ham</code> and <code>mom</code> request Hamiltonian and momentum constraint norms in the text files. The optional Silo list selects three-dimensional fields by name or pattern, including constraints, Ricci curvature, derivatives starting with <code>dpsi_D</code> and ψ. Silo output requires a build with the optional writer enabled.</p>
+</section>
+<section id="run">
+<h2>Run a short check</h2>
+<p>From the repository root, use this command to copy just the first value of each schedule into a temporary input. The original file stays intact. The two substitutions remove repetition counts and later stages in this specific example.</p>
+<pre>run=$(mktemp -d)
+echo "$run"
+src=Src/Projects/Single_BH_Initial_Data/SBH_ParFiles
+input="$src/IS_spin0_mass3.par"
+sed -E -e 's/\(x[0-9]+\).*//' -e 's/-&gt;.*//' "$input" &gt; "$run/sbh.par"
+OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 ./Exe/elliptica "$run/sbh.par" &gt; "$run/sbh.log" 2&gt;&amp;1
+tail "$run/sbh.log"</pre>
+</section>
+<section id="results">
+<h2>Inspect the analytic solution</h2>
+<pre>grep -E 'irreducible_mass|Christodoulou_mass|adm_mass' "$run/sbh_00"/*/SBH_properties.txt</pre>
+<p>The first grid has 10 points in each direction with a per-subdomain cap of 5. The irreducible and Christodoulou masses should both be 3. The measured ADM mass was about 2.99938 in the setup run.</p>
+<aside>To study numerical error, compare the ADM mass and <code>ham</code> and <code>mom</code> norms across the original grid sequence. Check both <code>n_a</code> and <code>grid_SplitCS_max_n_a</code> and their b and c counterparts. The caps also change between stages.</aside>
+</section>
+<section id="change">
+<h2>Change the model</h2>
+<p>For a longer run, copy the full input to a fresh path. Edit the copy before launching it. Keep the same shell open so <code>$input</code> still refers to the original file.</p>
+<pre>cp "$input" "$run/sbh_full.par"</pre>
+<p>Review the <a href="parameters.html#schedule">active schedules</a> and <a href="help.html#help">memory requirements</a> first. Use a persistent directory for research runs.</p>
+<pre>./Exe/elliptica "$run/sbh_full.par"</pre>
+</section>
+<footer><a href="tov.html">← Spherical neutron star</a><a href="sns.html">Single neutron star →</a></footer>
+</main>
+</body>
+</html>

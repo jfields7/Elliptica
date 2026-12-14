@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spherical neutron star · Elliptica</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="menu" href="#contents">Contents ↓</a>
+<nav id="contents" aria-label="Documentation">
+<strong>Elliptica</strong>
+<a href="index.html">Tutorials</a>
+<a href="setup.html">Build and run</a>
+<strong>Initial data</strong>
+<a aria-current="page" href="tov.html">Spherical neutron star</a>
+<a href="sbh.html">Single black hole</a>
+<a href="sns.html">Single neutron star</a>
+<a href="bhbh.html">Binary black holes</a>
+<a href="nsns.html">Binary neutron stars</a>
+<a href="bhns.html">Black hole and neutron star</a>
+<strong>Reference</strong>
+<a href="parameters.html">Parameter reference</a>
+<a href="eos.html">Equation of state</a>
+<a href="examples.html">Example files</a>
+<a href="help.html">Restarts and troubleshooting</a>
+<strong>On this page</strong>
+<a href="#star">First star</a>
+<a href="#curve">Mass–radius curve</a>
+<a href="#resolution">Check radial resolution</a>
+<a href="#mass">Choose a gravitational mass</a>
+</nav>
+<main>
+<header><small>Tutorial 1 of 6</small>
+<h1>Spherical neutron star</h1></header>
+<p>Run a single spherical model, then vary the baryonic mass at fixed equation of state. This tutorial uses the SLy fit. The <a href="parameters.html#first">from-scratch template</a> uses a simpler polytrope.</p>
+<section id="star">
+<h2>First star</h2>
+<p>The <a href="../Src/Projects/TOV_star/TOV_ParFiles/tov_eosSLy_Mns1.4.par">single-star example</a> solves the Tolman–Oppenheimer–Volkoff (TOV) equations for a nonrotating star. It supplies the SLy equation of state (EoS) as a piecewise polytrope, so you need no table file.</p>
+<h3>Choose the star and resolution</h3>
+<pre class="input">Project = TOV_Star
+TOV_star_baryonic_mass = 1.4
+TOV_star_n = 1001</pre>
+<p><code>Project</code> selects radial hydrostatic equilibrium. The mass target is the total baryonic rest mass, in solar masses here. The solver determines the central conditions and reports the ADM mass. The 1001 radial points include the center and surface. This matches the solver default. Simpson integration requires an odd point count.</p>
+<h3>Choose the equation of state</h3>
+<pre class="input">NS_EoS_description = SLy
+NS_EoS_type = piecewise_polytropic
+NS_EoS_unit = geo</pre>
+<p><code>SLy</code> labels the output. <code>piecewise_polytropic</code> tells the code to use a different pressure law in each density interval. <code>geo</code> sets the convention G = c = M☉ = 1.</p>
+<h3>Match each exponent to its density range</h3>
+<pre class="input">NS_EoS_K0 = [8.9493e-02]
+NS_EoS_rho0_th = [0, 2.3674e-04, 8.1147e-04, 1.6191e-03]
+NS_EoS_Gamma = [1.3569e+00, 3.0050e+00, 2.9880e+00, 2.8510e+00]</pre>
+<p>Each interval obeys P = Kρ₀<sup>Γ</sup>. Read the threshold and exponent lists in pairs. Below 2.3674 × 10⁻⁴, Γ is 1.3569. From there to 8.1147 × 10⁻⁴ it is 3.005. The remaining exponents apply at the next two thresholds. <code>K0</code> gives the first pressure coefficient. Elliptica computes later coefficients so pressure stays continuous. Replace the three lists together when changing fits.</p>
+<h3>Place the object</h3>
+<pre class="input">grid_set_NS = center</pre>
+<p><code>center</code> identifies one central star. There is no orbital separation or companion. Save all four blocks together or use the supplied file below.</p>
+<h3>Run the model</h3>
+<pre>run=$(mktemp -d)
+echo "$run"
+cp Src/Projects/TOV_star/TOV_ParFiles/tov_eosSLy_Mns1.4.par "$run/star.par"
+./Exe/elliptica "$run/star.par"</pre>
+<p>Keep this shell open for the next examples. <code>$run</code> points to a temporary workspace. For longer runs, use a persistent, writable directory with a simple path free of spaces and shell metacharacters.</p>
+<aside><strong>Check the terminal for “TOV properties”.</strong> At 1001 points and baryonic mass 1.4, expect an ADM mass near 1.273019, Schwarzschild radius near 7.771245 and isotropic radius near 6.435269 in geometric units.</aside>
+<h3>Inspect the radial profiles</h3>
+<p>Elliptica creates a numbered directory beside the input. The first run of <code>star.par</code> writes to <code>star_00/TOV_Star_00</code>. A second TOV run uses <code>star_01</code>.</p>
+<pre>profiles="$run/star_00/TOV_Star_00"
+head "$profiles/pressure.2d"
+tail -1 "$profiles/mass.2d"</pre>
+<p>Each row gives Schwarzschild radius followed by pressure, enclosed mass or isotropic radius, depending on the file. The last row of <code>mass.2d</code> gives the surface radius and total mass. Use <code>isotropic_radius.2d</code> to relate the two radial coordinates.</p>
+</section>
+<section id="curve">
+<h2>Mass–radius curve</h2>
+<p>Run the <a href="../Src/Projects/TOV_star/TOV_ParFiles/tov_mass_radius_eosSLy_m1.0_1.4.par">sequence example</a> to vary baryonic mass from 1.0 through 1.4 in steps of 0.1.</p>
+<p>To turn the first file into this sequence, replace the single mass and point-count lines with the following block. Keep the same EoS and placement.</p>
+<pre class="sequence">TOV_star_mass_radius_curve = yes
+TOV_star_baryonic_mass_initial = 1.0
+TOV_star_baryonic_mass_final = 1.4
+TOV_star_baryonic_mass_step = 0.1</pre>
+<p><code>yes</code> switches to the sequence loop. The initial and final masses bound the scan. The step adds 0.1 per model, producing five stars including both endpoints. Omitting the point count selects the default 1001.</p>
+<pre>cp Src/Projects/TOV_star/TOV_ParFiles/tov_mass_radius_eosSLy_m1.0_1.4.par "$run/curve.par"
+./Exe/elliptica "$run/curve.par"
+curve="$run/curve_00/TOV_Star_00/tov_properties.txt"
+awk 'NR > 1 {print $3, $2}' "$curve"</pre>
+<p>The command prints five pairs for plotting Schwarzschild radius on the horizontal axis and ADM mass on the vertical axis. Column 1 is baryonic mass, column 4 is isotropic radius and column 9 is compactness. The header identifies the central quantities in columns 5–8.</p>
+<p>To change the range, edit <code>TOV_star_baryonic_mass_initial</code>, <code>_final</code> and <code>_step</code> in the copy. Use a positive step that divides the interval evenly. The <a href="../Src/Projects/TOV_star/TOV_main.c">sequence loop</a> rounds the step count up.</p>
+<p>The last row should reproduce the single-star result at baryonic mass 1.4. Both calculations use 1001 points.</p>
+</section>
+<section id="resolution">
+<h2>Check radial resolution</h2>
+<p>In <code>star.par</code>, change only <code>TOV_star_n</code> from 1001 to 2001, then to 4001. Rerun the single model after each edit. Each step doubles the number of intervals. Compare the terminal values for the quantities you need.</p>
+<table>
+<caption>SLy piecewise fit at fixed baryonic mass 1.4</caption>
+<thead><tr><th scope="col">Points</th><th scope="col">ADM mass</th><th scope="col">Isotropic radius</th></tr></thead>
+<tbody>
+<tr><td>1001</td><td>1.27301876</td><td>6.43526918</td></tr>
+<tr><td>2001</td><td>1.27300805</td><td>6.43528166</td></tr>
+<tr><td>4001</td><td>1.27300512</td><td>6.43528498</td></tr>
+</tbody></table>
+<p>The last refinement changes the ADM mass by about 2.9 × 10⁻⁶. This measures sensitivity to resolution. Refine further if that change matters for your calculation.</p>
+</section>
+<section id="mass">
+<h2>Choose a gravitational mass</h2>
+<p>The <a href="../Src/Projects/TOV_star/TOV_solution.c">TOV solver</a> takes the baryonic mass (integrated rest mass) as input and reports the gravitational mass (ADM mass) of the isolated, nonrotating star. To target a particular ADM mass, find the baryonic input that produces it.</p>
+<h3>Target an ADM mass of 1.4 M☉</h3>
+<p>The SLy sequence above ends at a baryonic mass of 1.4 M☉, where the ADM mass is only about 1.273 M☉. Extend the scan to cover the target. For this fit, use these settings in the sequence file.</p>
+<pre>TOV_star_baryonic_mass_initial = 1.5
+TOV_star_baryonic_mass_final = 1.6
+TOV_star_baryonic_mass_step = 0.01</pre>
+<ol>
+<li>Run the <a href="#curve">mass sequence</a>. On the increasing branch, find adjacent rows where the ADM masses in column 2 bracket 1.4. Column 1 gives baryonic masses of 1.55 and 1.56 for this SLy example. The first midpoint is 1.555.</li>
+<li>In the single-star input, set <code>TOV_star_baryonic_mass</code> to the midpoint of those two baryonic masses. Use the same equation of state and radial point count as the scan.</li>
+<li>Run the single star. If its ADM mass is below the target, replace the lower endpoint with the midpoint. Otherwise replace the upper endpoint. Repeat until the ADM mass is within your tolerance.</li>
+</ol>
+<table>
+<caption>Baryonic mass for an isolated ADM mass of 1.4 M☉ at 1001 radial points</caption>
+<thead><tr><th scope="col">Model</th><th scope="col">Baryonic mass (M☉)</th></tr></thead>
+<tbody>
+<tr><td>K = 96.7, Γ = 2</td><td>1.5086680</td></tr>
+<tr><td>K = 92.12, Γ = 2</td><td>1.5127928</td></tr>
+<tr><td>SLy piecewise fit</td><td>1.5568002</td></tr>
+<tr><td>Bundled SLy4 table</td><td>1.5606052</td></tr>
+</tbody></table>
+<p>For the SLy fit, use <code>TOV_star_baryonic_mass = 1.5568002</code> at this resolution. Check the answer again at <a href="#resolution">higher resolution</a>. The digits above describe the numerical inversion at 1001 points.</p>
+<p>Carry the baryonic target into the <a href="sns.html#mass">single-star</a>, <a href="nsns.html#mass">binary neutron-star</a> or <a href="bhns.html#mass">mixed binary</a> input. Rotation and orbital binding change the interpretation of the ADM mass. The binary <code>E_ADM_target</code> control adjusts infall velocity to target the energy of the entire system.</p>
+</section>
+<footer><a href="setup.html">← Build and run</a><a href="sbh.html">Single black hole →</a></footer>
+</main>
+</body>
+</html>

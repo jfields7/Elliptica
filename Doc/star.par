@@ -1,0 +1,14 @@
+# Spherical, nonrotating neutron star
+Project = TOV_Star
+grid_set_NS = center
+
+# Target baryonic mass and odd radial point count
+TOV_star_baryonic_mass = 1.4
+TOV_star_n = 1001
+
+# One polytropic segment in geometric units
+NS_EoS_description = K96
+NS_EoS_type = polytropic
+NS_EoS_unit = geo
+NS_EoS_K0 = [96.7]
+NS_EoS_Gamma = [2]
