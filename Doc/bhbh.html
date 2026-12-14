@@ -7,9 +7,11 @@
 <link rel="stylesheet" href="guide.css">
 </head>
 <body>
-<a class="menu" href="#contents">Contents ↓</a>
+<a class="skip" href="#main">Skip to content</a>
+<div class="mobile"><a href="#contents">Documentation</a><a href="#topics">On this page</a></div>
 <nav id="contents" aria-label="Documentation">
-<strong>Elliptica</strong>
+<a class="brand" href="index.html">Elliptica</a>
+<strong>Getting started</strong>
 <a href="index.html">Tutorials</a>
 <a href="setup.html">Build and run</a>
 <strong>Initial data</strong>
@@ -24,6 +26,8 @@
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
 <a href="help.html">Restarts and troubleshooting</a>
+</nav>
+<nav id="topics" aria-label="On this page">
 <strong>On this page</strong>
 <a href="#input">Read the input</a>
 <a href="#hole">Set the black hole targets</a>
@@ -34,7 +38,7 @@
 <a href="#results">Check the first iteration</a>
 <a href="#change">Change the model</a>
 </nav>
-<main>
+<main id="main">
 <header><small>Tutorial 4 of 6</small>
 <h1>Binary black holes</h1></header>
 <p>Place two equal-mass black holes on a split cubed-spherical grid. Each has its own excision surface and spin target.</p>

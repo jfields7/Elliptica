@@ -7,9 +7,11 @@
 <link rel="stylesheet" href="guide.css">
 </head>
 <body>
-<a class="menu" href="#contents">Contents ↓</a>
+<a class="skip" href="#main">Skip to content</a>
+<div class="mobile"><a href="#contents">Documentation</a><a href="#topics">On this page</a></div>
 <nav id="contents" aria-label="Documentation">
-<strong>Elliptica</strong>
+<a class="brand" href="index.html">Elliptica</a>
+<strong>Getting started</strong>
 <a href="index.html">Tutorials</a>
 <a aria-current="page" href="setup.html">Build and run</a>
 <strong>Initial data</strong>
@@ -24,11 +26,13 @@
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
 <a href="help.html">Restarts and troubleshooting</a>
+</nav>
+<nav id="topics" aria-label="On this page">
 <strong>On this page</strong>
 <a href="#build">Build</a>
 <a href="#run">Run a parameter file</a>
 </nav>
-<main>
+<main id="main">
 <header><small>User guide</small>
 <h1>Build and run</h1></header>
 <p>Start in the Elliptica repository root. The tutorials use a Unix shell and the default executable path.</p>
@@ -37,7 +41,7 @@
 <p>Install GNU Make, Git, a C compiler with OpenMP support, SuiteSparse with UMFPACK, and a BLAS/LAPACK provider such as OpenBLAS. Include development headers and libraries.</p>
 <pre>make MyConfig</pre>
 <p>This copies <a href="Make/MyConfig.example">the configuration template</a> if <code>MyConfig</code> is absent. Check the compiler, <code>SPECIAL_INCS</code> and <code>SPECIAL_LIBS</code> against your installation. For example, the template uses these settings on Linux.</p>
-<pre>CC = gcc
+<pre class="settings">CC = gcc
 SPECIAL_INCS += -I/usr/include/suitesparse
 SPECIAL_LIBS += -lumfpack
 SPECIAL_LIBS += -lopenblas</pre>

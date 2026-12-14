@@ -7,9 +7,11 @@
 <link rel="stylesheet" href="guide.css">
 </head>
 <body>
-<a class="menu" href="#contents">Contents ↓</a>
+<a class="skip" href="#main">Skip to content</a>
+<div class="mobile"><a href="#contents">Documentation</a><a href="#topics">On this page</a></div>
 <nav id="contents" aria-label="Documentation">
-<strong>Elliptica</strong>
+<a class="brand" href="index.html">Elliptica</a>
+<strong>Getting started</strong>
 <a href="index.html">Tutorials</a>
 <a href="setup.html">Build and run</a>
 <strong>Initial data</strong>
@@ -24,11 +26,13 @@
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
 <a aria-current="page" href="help.html">Restarts and troubleshooting</a>
+</nav>
+<nav id="topics" aria-label="On this page">
 <strong>On this page</strong>
 <a href="#restart">Checkpoints</a>
 <a href="#help">Troubleshooting</a>
 </nav>
-<main>
+<main id="main">
 <header><small>User guide</small>
 <h1>Restarts and troubleshooting</h1></header>
 <section id="restart">
@@ -36,7 +40,7 @@
 <p>In SNS, <code>checkpoint_every = 0h</code> writes at every checkpoint opportunity. A positive interval such as <code>1h</code> sets a minimum elapsed time in hours. Set <code>never</code> to disable writes.</p>
 <p><strong>For a fresh SNS calculation, use a new file stem or directory.</strong> Even with <code>SNS_start_off = parameter_file</code>, <a href="../Src/Projects/Single_NS_Initial_Data/sns_initialize.c">SNS initialization</a> checks the previous numbered run for a complete checkpoint. Look for <code>checkpoint file found at</code> in the log.</p>
 <p>To select a particular SNS checkpoint, edit a copy of its input as shown below. Replace the path with the actual file. Saved parameters take precedence on restart. Use <code>modify:</code> for intentional overrides.</p>
-<pre>SNS_start_off = checkpoint_file
+<pre class="settings">SNS_start_off = checkpoint_file
 checkpoint_file_path = /absolute/path/to/checkpoint.dat
 modify:checkpoint_every = 1h</pre>
 <p>Keep a copy of the checkpoint and parameter file before changing settings. See the <a href="../Src/Main/Modules/Checkpoint/checkpoint.c">checkpoint implementation</a> for file selection and saved parameters.</p>

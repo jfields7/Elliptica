@@ -7,9 +7,11 @@
 <link rel="stylesheet" href="guide.css">
 </head>
 <body>
-<a class="menu" href="#contents">Contents ↓</a>
+<a class="skip" href="#main">Skip to content</a>
+<div class="mobile"><a href="#contents">Documentation</a><a href="#topics">On this page</a></div>
 <nav id="contents" aria-label="Documentation">
-<strong>Elliptica</strong>
+<a class="brand" href="index.html">Elliptica</a>
+<strong>Getting started</strong>
 <a href="index.html">Tutorials</a>
 <a href="setup.html">Build and run</a>
 <strong>Initial data</strong>
@@ -24,12 +26,14 @@
 <a aria-current="page" href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
 <a href="help.html">Restarts and troubleshooting</a>
+</nav>
+<nav id="topics" aria-label="On this page">
 <strong>On this page</strong>
 <a href="#matter">Choose an equation of state</a>
 <a href="#tables">Table formats and units</a>
 <a href="#interpolation">Table interpolation</a>
 </nav>
-<main>
+<main id="main">
 <header><small>Reference</small>
 <h1>Equation of state</h1></header>
 <p>Start from <a href="star.par">star.par</a> to test a new equation of state (EoS) in isolation. For two stars, use the same settings with <code>NS1_</code> and <code>NS2_</code> prefixes.</p>
@@ -42,7 +46,7 @@
 <dt><code>NS_EoS_type = piecewise_polytropic</code></dt>
 <dd>Each entry in <code>NS_EoS_rho0_th</code> starts a segment at that rest-mass density. Start at zero, order by increasing density and supply one Γ per threshold. The code computes the remaining K values from the first one to match pressure across boundaries. Here is the shipped SLy fit.</dd>
 </dl>
-<pre>NS_EoS_description = SLy
+<pre class="settings">NS_EoS_description = SLy
 NS_EoS_type = piecewise_polytropic
 NS_EoS_unit = geo
 NS_EoS_K0 = [8.9493e-02]
@@ -55,7 +59,7 @@ NS_EoS_Gamma = [1.3569, 3.0050, 2.9880, 2.8510]</pre>
 <h3>Tabulated SLy4</h3>
 <p>Use the absolute path printed by this shell command in place of the placeholder below.</p>
 <pre>realpath Src/Main/Modules/Physics/EoS/EoS_Tabulars/eos_tab_SLy4.txt</pre>
-<pre>NS_EoS_description = SLy4
+<pre class="settings">NS_EoS_description = SLy4
 NS_EoS_type = tabular
 NS_EoS_unit = geo
 NS_EoS_table_path = /absolute/path/to/eos_tab_SLy4.txt
@@ -63,7 +67,7 @@ NS_EoS_table_format = rest_mass_density,specific_internal_energy,pressure</pre>
 <p>The <a href="../Src/Main/Modules/Physics/EoS/eos_tabular.c">table reader</a> accepts exactly two unit and column combinations. The three-column format above requires <code>geo</code> (G = c = M☉ = 1). The middle column is specific internal energy ε. Elliptica computes the total energy density as ρ₀(1 + ε).</p>
 <h3>Four-column input</h3>
 <p>For a compatible four-column table, replace both settings together and point <code>NS_EoS_table_path</code> at that file.</p>
-<pre>NS_EoS_unit = compose
+<pre class="settings">NS_EoS_unit = compose
 NS_EoS_table_format = line,number_density,total_energy_density,pressure</pre>
 <p>Each row must contain an integer row index (read and discarded), baryon number density in fm⁻³, total energy density expressed as mass density in g/cm³, and pressure in dyn/cm², separated by whitespace. Elliptica uses the neutron mass to convert number density to rest-mass density and converts the data to geometric units. Other unit and format combinations are rejected.</p>
 </section>

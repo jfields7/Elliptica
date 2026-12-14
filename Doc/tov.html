@@ -7,9 +7,11 @@
 <link rel="stylesheet" href="guide.css">
 </head>
 <body>
-<a class="menu" href="#contents">Contents ↓</a>
+<a class="skip" href="#main">Skip to content</a>
+<div class="mobile"><a href="#contents">Documentation</a><a href="#topics">On this page</a></div>
 <nav id="contents" aria-label="Documentation">
-<strong>Elliptica</strong>
+<a class="brand" href="index.html">Elliptica</a>
+<strong>Getting started</strong>
 <a href="index.html">Tutorials</a>
 <a href="setup.html">Build and run</a>
 <strong>Initial data</strong>
@@ -24,13 +26,15 @@
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
 <a href="help.html">Restarts and troubleshooting</a>
+</nav>
+<nav id="topics" aria-label="On this page">
 <strong>On this page</strong>
 <a href="#star">First star</a>
 <a href="#curve">Mass–radius curve</a>
 <a href="#resolution">Check radial resolution</a>
 <a href="#mass">Choose a gravitational mass</a>
 </nav>
-<main>
+<main id="main">
 <header><small>Tutorial 1 of 6</small>
 <h1>Spherical neutron star</h1></header>
 <p>Run a single spherical model, then vary the baryonic mass at fixed equation of state. This tutorial uses the SLy fit. The <a href="parameters.html#first">from-scratch template</a> uses a simpler polytrope.</p>
@@ -73,7 +77,7 @@ tail -1 "$profiles/mass.2d"</pre>
 <h2>Mass–radius curve</h2>
 <p>Run the <a href="../Src/Projects/TOV_star/TOV_ParFiles/tov_mass_radius_eosSLy_m1.0_1.4.par">sequence example</a> to vary baryonic mass from 1.0 through 1.4 in steps of 0.1.</p>
 <p>To turn the first file into this sequence, replace the single mass and point-count lines with the following block. Keep the same EoS and placement.</p>
-<pre class="sequence">TOV_star_mass_radius_curve = yes
+<pre class="settings">TOV_star_mass_radius_curve = yes
 TOV_star_baryonic_mass_initial = 1.0
 TOV_star_baryonic_mass_final = 1.4
 TOV_star_baryonic_mass_step = 0.1</pre>
@@ -104,7 +108,7 @@ awk 'NR > 1 {print $3, $2}' "$curve"</pre>
 <p>The <a href="../Src/Projects/TOV_star/TOV_solution.c">TOV solver</a> takes the baryonic mass (integrated rest mass) as input and reports the gravitational mass (ADM mass) of the isolated, nonrotating star. To target a particular ADM mass, find the baryonic input that produces it.</p>
 <h3>Target an ADM mass of 1.4 M☉</h3>
 <p>The SLy sequence above ends at a baryonic mass of 1.4 M☉, where the ADM mass is only about 1.273 M☉. Extend the scan to cover the target. For this fit, use these settings in the sequence file.</p>
-<pre>TOV_star_baryonic_mass_initial = 1.5
+<pre class="settings">TOV_star_baryonic_mass_initial = 1.5
 TOV_star_baryonic_mass_final = 1.6
 TOV_star_baryonic_mass_step = 0.01</pre>
 <ol>
