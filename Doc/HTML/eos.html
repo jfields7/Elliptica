@@ -21,8 +21,12 @@
 <a href="sns.html">Single neutron star</a>
 <a href="bhbh.html">Binary black holes</a>
 <a href="nsns.html">Binary neutron stars</a>
+<a href="bns-worked.html">Worked binary example</a>
 <a href="bhns.html">Black hole and neutron star</a>
 <strong>Reference</strong>
+<a href="physics.html">Physics</a>
+<a href="methods.html">Numerical methods</a>
+<a href="diagnostics.html">Diagnostics</a>
 <a href="parameters.html">Parameter reference</a>
 <a aria-current="page" href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
@@ -37,13 +41,14 @@
 <main id="main">
 <header><small>Reference</small>
 <h1>Equation of state</h1></header>
-<p>Start from <a href="star.par">star.par</a> to test a new equation of state (EoS) in isolation. For two stars, use the same settings with <code>NS1_</code> and <code>NS2_</code> prefixes.</p>
+<p>Elliptica supports single and piecewise polytropes, spline interpolation and tabulated equations of state. See <a href="physics.html#stars">stellar structure</a> for the conventions used here.</p>
+<p>Start from <a href="inputs/star.par">star.par</a> to test a new equation of state (EoS) in isolation. For two stars, use the same settings with <code>NS1_</code> and <code>NS2_</code> prefixes.</p>
 <section id="matter">
 <h2>Choose an equation of state</h2>
 <p><code>NS_EoS_description</code> labels the model. Changing the label alone leaves the physics unchanged. Use <code>NS_EoS_unit = geo</code> for the polytropic models below. Choose one complete block and replace the old one.</p>
 <dl>
 <dt><code>NS_EoS_type = polytropic</code></dt>
-<dd><a href="star.par">The polytropic template</a> uses pressure P = K ρ₀<sup>Γ</sup>. <code>NS_EoS_K0</code> supplies K and <code>NS_EoS_Gamma</code> supplies Γ. Give each a single bracketed value.</dd>
+<dd><a href="inputs/star.par">The polytropic template</a> uses pressure P = K ρ₀<sup>Γ</sup>. <code>NS_EoS_K0</code> supplies K and <code>NS_EoS_Gamma</code> supplies Γ. Give each a single bracketed value.</dd>
 <dt><code>NS_EoS_type = piecewise_polytropic</code></dt>
 <dd>Each entry in <code>NS_EoS_rho0_th</code> starts a segment at that rest-mass density. Start at zero, order by increasing density and supply one Γ per threshold. The code computes the remaining K values from the first one to match pressure across boundaries. Here is the shipped SLy fit.</dd>
 </dl>

@@ -22,8 +22,12 @@
 <a href="sns.html">Single neutron star</a>
 <a href="bhbh.html">Binary black holes</a>
 <a href="nsns.html">Binary neutron stars</a>
+<a href="bns-worked.html">Worked binary example</a>
 <a href="bhns.html">Black hole and neutron star</a>
 <strong>Reference</strong>
+<a href="physics.html">Physics</a>
+<a href="methods.html">Numerical methods</a>
+<a href="diagnostics.html">Diagnostics</a>
 <a aria-current="page" href="parameters.html">Parameter reference</a>
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
@@ -143,7 +147,7 @@
 <section id="schedule">
 <h2>Iteration schedules</h2>
 <p>In 3D initial data, <code>(xN)</code> repeats a value N times and <code>-&gt;</code> advances to the next value. The longest expanded schedule sets the normal outer loop length. Shorter schedules retain their last value.</p>
-<p>For example, replace the three resolution lines in a fresh copy of <a href="sns.par">sns.par</a>. Keep <code>NS_surface_type = perfect_s2-&gt;topology_s2</code>.</p>
+<p>For example, replace the three resolution lines in a fresh copy of <a href="inputs/sns.par">sns.par</a>. Keep <code>NS_surface_type = perfect_s2-&gt;topology_s2</code>.</p>
 <pre class="settings">n_a = 8(x3)  -&gt; 10(x2)
 n_b = 8(x3)  -&gt; 10(x2)
 n_c = 12(x3) -&gt; 14(x2)</pre>
@@ -396,7 +400,7 @@ BH_spin_tolerance = 1E-8</pre>
 </section>
 <section id="solver">
 <h2>Solver controls</h2>
-<p>Each <a href="#schedule">outer iteration</a> advances the model and grid. Each equation sweep visits the fields in order. Each field can require several Newton steps. The <a href="sns.par">SNS input</a> uses two outer iterations, one sweep per iteration and at most one Newton step per field.</p>
+<p>Each <a href="#schedule">outer iteration</a> advances the model and grid. Each equation sweep visits the fields in order. Each field can require several Newton steps. The <a href="inputs/sns.par">SNS input</a> uses two outer iterations, one sweep per iteration and at most one Newton step per field.</p>
 <dl class="options">
 <dt id="SBH_skip_eq_solve"><a href="#SBH_skip_eq_solve"><code>SBH_skip_eq_solve</code></a> <span>Example yes</span></dt>
 <dd><span class="choices"><b>Options</b> <code>yes</code> <code>no</code></span> Skip the elliptic solve to test analytic single-hole data. The sweep and Newton limits below have no effect when this is enabled.</dd>
@@ -451,7 +455,7 @@ BH_spin_tolerance = 1E-8</pre>
 <p>In SNS, inspect the text files under <code>Diagnostics_00</code>. Output selectors match field names or patterns.</p>
 <dl class="options">
 <dt id="txt_output_0d"><a href="#txt_output_0d"><code>txt_output_0d</code></a> <span>Example ham,mom,eq_residual</span></dt>
-<dd>Write per-patch constraint and equation residual norms by iteration.</dd>
+<dd>Write per-patch constraint and equation residual norms by iteration. See <a href="diagnostics.html#norms">norm definitions and column selection</a>.</dd>
 <dt id="txt_output_1d"><a href="#txt_output_1d"><code>txt_output_1d</code></a> <span>Example ^psi</span></dt>
 <dd>Fields sampled along lines.</dd>
 <dt id="txt_output_1d_line"><a href="#txt_output_1d_line"><code>txt_output_1d_line</code></a> <span>Example (X,0.5,0.5)</span></dt>
@@ -484,11 +488,11 @@ txt_output_2d_plane = (X,Y,0.5)</pre>
 <dt id="checkpoint_save"><a href="#checkpoint_save"><code>checkpoint_save</code></a> <span>Project default</span></dt>
 <dd>Comma-separated fields stored in each checkpoint. Keep the project defaults for restartable data.</dd>
 </dl>
-<aside><strong>Testing an edit?</strong> Give each independent run a new filename or directory. <code>SNS_start_off = parameter_file</code> can still resume from a previous run. For an explicit restart, use <code>SNS_start_off = checkpoint_file</code>, set <code>checkpoint_file_path</code> and use <code>modify:</code> for overrides. See <a href="help.html#restart">the restart example</a>.</aside>
+<aside>Give each independent run a new filename or directory. <code>SNS_start_off = parameter_file</code> can still resume from a previous run. For an explicit restart, use <code>SNS_start_off = checkpoint_file</code>, set <code>checkpoint_file_path</code> and use <code>modify:</code> for overrides. See <a href="help.html#restart">the restart example</a>.</aside>
 </section>
 <section id="first">
 <h2>A complete first file</h2>
-<p>Copy these three blocks in order into <code>star.par</code>. Together they form the <a href="star.par">complete input</a>. The headings and explanations stay outside the file.</p>
+<p>Copy these three blocks in order into <code>star.par</code>. Together they form the <a href="inputs/star.par">complete input</a>. The headings and explanations stay outside the file.</p>
 <h3>Select the solver</h3>
 <pre class="input">Project = TOV_Star
 grid_set_NS = center</pre>
@@ -503,14 +507,14 @@ NS_EoS_type = polytropic
 NS_EoS_unit = geo
 NS_EoS_K0 = [96.7]
 NS_EoS_Gamma = [2]</pre>
-<p><code>K96</code> is a label. <code>polytropic</code> selects the law P = Kρ₀<sup>Γ</sup>, where ρ₀ is rest-mass density. <code>geo</code> uses units with G = c = M☉ = 1. The two bracketed lists specify one segment with K = 96.7 and Γ = 2. Doubling the density therefore quadruples the pressure. Edit the coefficients to change the model.</p>
+<p><code>K96</code> labels the output. The coefficient and exponent lists specify one polytropic segment with K = 96.7 and Γ = 2 in <a href="physics.html#initial">geometric units</a>.</p>
 <p>From the repository root, run the supplied copy in a fresh directory, or substitute the path to your own file.</p>
-<pre>run=$(mktemp -d)
+<pre>run=$(mktemp -d "$HOME/elliptica-XXXXXX")
 echo "$run"
-cp Doc/HTML/star.par "$run/star.par"
+cp Doc/HTML/inputs/star.par "$run/star.par"
 ./Exe/elliptica "$run/star.par"
 tail -1 "$run/star_00/TOV_Star_00/mass.2d"</pre>
-<p>Check that the terminal reports a baryonic mass of 1.4. The last profile row gives the stellar radius and enclosed mass. For a first experiment, change only <code>TOV_star_baryonic_mass</code> to <code>1.3</code>, run again and compare the last row in <code>star_01</code>. The <a href="tov.html#star">original walkthrough</a> uses a different equation of state and resolution, so expect different numbers.</p>
+<p>Compare the last row of the mass profile with the <a href="setup.html#run">verification results</a>. The <a href="tov.html#star">SLy input</a> uses a different equation of state.</p>
 </section>
 <footer><a href="#main">Back to top ↑</a><a href="examples.html">Example files →</a></footer>
 </main>

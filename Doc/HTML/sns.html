@@ -21,8 +21,12 @@
 <a aria-current="page" href="sns.html">Single neutron star</a>
 <a href="bhbh.html">Binary black holes</a>
 <a href="nsns.html">Binary neutron stars</a>
+<a href="bns-worked.html">Worked binary example</a>
 <a href="bhns.html">Black hole and neutron star</a>
 <strong>Reference</strong>
+<a href="physics.html">Physics</a>
+<a href="methods.html">Numerical methods</a>
+<a href="diagnostics.html">Diagnostics</a>
 <a href="parameters.html">Parameter reference</a>
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
@@ -44,21 +48,24 @@
 <h1>Single neutron star</h1></header>
 <section id="initial">
 <h2>Run the short model</h2>
-<p>From the repository root, run the supplied file or <a href="#input">read through it first</a>.</p>
-<p>Start with <a href="sns.par">the annotated SNS input</a>. It seeds a split cubed-spherical grid with a spherical K96.7 star of baryonic mass 1.4. The two-step schedule starts with a sphere and then finds the stellar surface.</p>
-<pre>run=$(mktemp -d)
+<p>The <a href="inputs/sns.par">SNS input</a> uses the same polytrope and baryonic mass as the <a href="setup.html#run">TOV verification run</a>. The first iteration assumes a spherical surface. The second fits the surface to the enthalpy profile.</p>
+<pre>run=$(mktemp -d "$HOME/elliptica-XXXXXX")
 echo "$run"
-cp Doc/HTML/sns.par "$run/sns.par"
-OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 ./Exe/elliptica "$run/sns.par" &gt; "$run/sns.log" 2&gt;&amp;1
-tail "$run/sns.log"
-out="$run/sns_00/SNS_sns_8x8x12_00"
-head -20 "$out/SNS_properties.txt"
-ls "$out/Diagnostics_00"</pre>
-<aside><strong>Two iterations check the setup only.</strong> Completing the schedule says nothing by itself about convergence. Compare masses, radii, constraint norms and equation residuals over iterations and across resolutions.</aside>
+cp Doc/HTML/inputs/sns.par "$run/sns.par"</pre>
+<p>The two iterations use the same grid. The log is saved to <code>$run/sns.log</code>.</p>
+<pre>export OMP_NUM_THREADS=2
+export OPENBLAS_NUM_THREADS=1
+./Exe/elliptica "$run/sns.par" &gt; "$run/sns.log" 2&gt;&amp;1
+tail "$run/sns.log"</pre>
+<p>Find the results for the 8 × 8 × 12 grid and read both measurements of the star’s mass.</p>
+<pre>out="$run/sns_00/SNS_sns_8x8x12_00"
+grep baryonic_mass "$out/Diagnostics_00/SNS_properties.txt"</pre>
+<p>Look for two values of <code>NS_baryonic_mass_current</code>. In a sample run the measured mass moved from 1.40622 to 1.40539 M☉. It moved closer to the target of 1.4 M☉ but remained high.</p>
+<aside>The two-iteration run checks initialization and output. Use a <a href="methods.html#convergence">resolution study</a> to assess convergence.</aside>
 </section>
 <section id="input">
 <h2>Read the input</h2>
-<p>These blocks reproduce every active line of <a href="sns.par">sns.par</a> in order. Copy them into one file to build the two-iteration example.</p>
+<p>These blocks reproduce every active line of <a href="inputs/sns.par">sns.par</a> in order. Copy them into one file to build the two-iteration example.</p>
 <h3>Start a fresh calculation</h3>
 <pre class="input">Project = Single_NS_initial_data
 SNS_start_off = parameter_file
@@ -66,7 +73,7 @@ checkpoint_every = 0h</pre>
 <p><code>Project</code> selects the three-dimensional single neutron star solver. <code>SNS_start_off</code> requests initialization from the file. A previous checkpoint can still be picked up automatically, so use a fresh directory for each independent run. <code>0h</code> writes at every checkpoint opportunity. Use <code>never</code> to disable writes.</p>
 <h3 id="mass">Choose the stellar mass</h3>
 <pre class="input">NS_baryonic_mass = 1.4</pre>
-<p>The supplied 1.4 is a baryonic rest mass in solar masses. If you want a specified gravitational mass, <a href="tov.html#mass">convert it using an isolated TOV model</a> before editing this line.</p>
+<p>The target is 1.4 M☉ in baryonic mass. For an isolated ADM mass target, use the <a href="tov.html#mass">TOV conversion</a>.</p>
 <p>For this K = 96.7 polytrope, a nonrotating star with an ADM mass of 1.4 M☉ requires <code>NS_baryonic_mass = 1.5086680</code> at 1001 TOV points. Keep <code>NS_Euler_const_criteria = fix_baryonic_mass</code> so the 3D solver maintains that rest mass.</p>
 <h3>Set the pressure law and rotation</h3>
 <pre class="input">NS_EoS_description = K96
@@ -77,7 +84,7 @@ NS_EoS_Gamma = [2]
 NS_Omega_x = 0.
 NS_Omega_y = 0.
 NS_Omega_z = 0.</pre>
-<p>The description labels the output. <code>polytropic</code> uses P = Kρ₀<sup>Γ</sup> in geometric units (G = c = M☉ = 1). The single entries in <code>K0</code> and <code>Gamma</code> give K = 96.7 and Γ = 2. The three <code>Omega</code> values set the stellar rotation vector to zero.</p>
+<p>The description labels the output. Use <a href="physics.html#stars">polytropic coefficients</a> in geometric units. The single entries in <code>K0</code> and <code>Gamma</code> give K = 96.7 and Γ = 2. The three <code>Omega</code> values set the stellar rotation vector to zero.</p>
 <h3>Locate the stellar surface</h3>
 <pre class="input">NS_surface_type = perfect_s2-&gt;topology_s2
 NS_surface_finder = bisection
@@ -101,7 +108,7 @@ SYS_initialize_fields = XCTS</pre>
 Free_data_conformal_Christoffel_symbol = flat
 Free_data_conformal_Ricci = flat
 Free_data_trK = zero</pre>
-<p>The conformal metric sets spatial geometry before rescaling. The Christoffel symbols describe its connection and the Ricci tensor its curvature. All three use the flat prescription here. <code>trK = zero</code> sets the trace of the extrinsic curvature to zero. Keep these choices consistent when changing the seed geometry.</p>
+<p>Use <code>flat</code> for all three conformal geometry settings and <code>zero</code> for <code>Free_data_trK</code>. See <a href="physics.html#geometry">XCTS free data</a>.</p>
 <h3>Build the constraints and sources</h3>
 <pre class="input">ADM_constraints_method = from_scratch
 ADM_B1I_form = zero
@@ -126,7 +133,7 @@ grid_SplitCS_max_n_a = 40
 grid_SplitCS_max_n_b = 40
 grid_SplitCS_max_n_c = 40</pre>
 <p>The a and b directions span a cubed-sphere face. The c direction runs radially. <code>(xN)</code> repeats a value for N outer iterations. The grid stays at 8 × 8 × 12 for both iterations. To run longer at this resolution, change all three repeat counts together.</p>
-<p>The three <code>max_n</code> values cap the count per subdomain in each direction. Exceeding a cap splits that direction. Here all counts fit. The caps do not request extra points.</p>
+<p>The requested resolutions stay below the <a href="methods.html#grid">subdomain limits</a>, so no additional splits occur.</p>
 <h2 id="equations">Solve and check the fields</h2>
 <h3>Match each equation to a region</h3>
 <pre class="input">Eq_type = Elliptic
@@ -138,7 +145,7 @@ Eq_B0_U0 = XCTS_flat_excision_Type1_DDM, .*
 Eq_B0_U1 = XCTS_flat_excision_Type1_DDM, .*
 Eq_B0_U2 = XCTS_flat_excision_Type1_DDM, .*</pre>
 <p><code>Elliptic</code> selects the spatial equation solver. With <code>Eq_elliptic_test = no</code>, it skips extra analysis after each sweep and still computes final residuals. In each field assignment, the text before the comma selects a registered equation and boundary condition. The text after it selects the region. The fluid velocity potential <code>phi</code> is solved only on the star.</p>
-<p><code>.*</code> matches all patches. The five gravitational unknowns are the conformal factor ψ, the lapse multiplied by ψ, and the three components of the solved shift vector B₀. The type numbers name implementations in the <a href="../../Src/Main/Modules/Physics/Equation/eq_main.c">equation registry</a>. They do not specify accuracy or resolution.</p>
+<p>Apply the five <a href="physics.html#geometry">gravitational equations</a> to all patches with <code>.*</code>. The type numbers select implementations in the <a href="../../Src/Main/Modules/Physics/Equation/eq_main.c">equation registry</a>.</p>
 <h3>Mix the new fields with the previous solution</h3>
 <pre class="input">Eq_update_method = relaxed_scheme
 Eq_update_weight_phi = 0.2
@@ -147,7 +154,7 @@ Eq_update_weight_alphaPsi = 0.2
 Eq_update_weight_B0_U0 = 0.2
 Eq_update_weight_B0_U1 = 0.2
 Eq_update_weight_B0_U2 = 0.2</pre>
-<p><code>relaxed_scheme</code> gives each field its own weight after a sweep. All are 0.2 here. If the previous ψ at a point is 1.0 and the solve proposes 1.1, the value carried forward is 1.02. Changing only the ψ weight leaves the other fields’ mixing fractions unchanged.</p>
+<p>Each field accepts 20% of the proposed change after a sweep. Use the corresponding <code>Eq_update_weight_*</code> to adjust <a href="methods.html#iterations">relaxation</a> independently.</p>
 <h3>Distinguish a sweep from a Newton step</h3>
 <pre class="input">solve_Order = phi,psi,alphaPsi,B0_U0,B0_U1,B0_U2
 solve_Newton_Update_Weight = 1.
@@ -155,15 +162,15 @@ solve_residual = 1E-10
 solve_residual_factor = 1E-5
 solve_Max_Iteration = 1
 solve_Max_Newton_Step = 1</pre>
-<p>Read <code>solve_Order</code> from left to right for one sweep. <code>Max_Iteration = 1</code> requests one sweep per outer iteration. <code>Max_Newton_Step = 1</code> allows at most one Newton correction per field. Weight 1 takes the full Newton correction before the separate field mixing above.</p>
-<p>On each patch, compare the RMS residual with 1E-10 and with 1E-5 times its starting value. A patch requests another correction only while it exceeds both limits, subject to the step cap. A single step can finish above both limits. Inspect the diagnostics before interpreting the solution.</p>
+<p>Each outer iteration runs one sweep in <code>solve_Order</code>, with at most one full Newton correction per field.</p>
+<p>The step cap can end the solve above both <a href="methods.html#convergence">residual tolerances</a> (absolute 1E-10, relative 1E-5).</p>
 <h3>Solve the linear systems</h3>
 <pre class="input">solve_Method = DDM_Schur_Complement
 solve_UMFPACK_refinement_step = 0</pre>
-<p>Domain decomposition (DDM) breaks the problem into patches. The Schur complement couples the solutions at their interfaces. The zero refinement setting disables extra UMFPACK refinement steps where applicable. These settings leave the <a href="parameters.html#solver">choice of patch solver</a> at its default.</p>
+<p>The <a href="methods.html#linear">Schur complement solve</a> uses the default patch solver. The input disables UMFPACK iterative refinement and leaves the index size at its default.</p>
 <h3>Read the convergence history</h3>
 <pre class="input">txt_output_0d = ham,mom,eq_residual</pre>
-<p><code>0d</code> reduces each field to scalar norms per patch and iteration. <code>ham</code> and <code>mom</code> track the Hamiltonian and momentum constraints. <code>eq_residual</code> tracks the field equations. Read the headers in <code>Diagnostics_00/*_0d.txt</code> for the maximum, L1 and L2 norms. Compare the same patch and norm over successive iterations.</p>
+<p>This selection writes constraint and equation residuals to <code>Diagnostics_00/*_0d.txt</code>. See <a href="diagnostics.html#norms">patch norms</a>.</p>
 </section>
 <section id="schedule">
 <h2>Increase the resolution</h2>
@@ -177,9 +184,11 @@ n_c = 12(x60) -&gt; 14(x30) -&gt; 16(x30)</pre>
 <section id="diagnostics">
 <h2>Follow the diagnostics</h2>
 <p>Each resolution has a directory containing a parameter snapshot, <code>SNS_properties.txt</code> and diagnostics. Compare <code>NS_ADM_mass</code> with <code>NS_TOV_ADM_mass</code> for this nonrotating case. With <code>txt_output_0d = ham,mom,eq_residual</code>, each patch’s <code>*_0d.txt</code> records Hamiltonian and momentum constraints and equation residuals. Read the header for the available norms. For example, inspect the maximum absolute Hamiltonian constraint on one patch.</p>
-<pre>awk 'NF &amp;&amp; $1 != "#" {print $1, $2}' \
-  "$out/Diagnostics_00/NA_outermost_back_X0Y0Z0_0d.txt"</pre>
+<pre>patch="$out/Diagnostics_00/NA_outermost_back_X0Y0Z0_0d.txt"
+python3 Scripts/Postprocessing/diagnostics.py patch "$patch"</pre>
+<p>The first column counts iterations from zero. The second gives the largest absolute Hamiltonian constraint on this patch. It decreased from about 0.000960 to 0.000917 in the sample run. The <a href="diagnostics.html#norms">diagnostics guide</a> explains the remaining columns.</p>
 <p>Check other patches too. To run the original schedule, copy the original input to a fresh filename and pass that path to the executable.</p>
+<p>See <a href="diagnostics.html#stars">mass definitions</a> and <a href="diagnostics.html#files">where to find the iteration history</a>.</p>
 </section>
 <p>Next, try a different <a href="eos.html">equation of state</a> or change the <a href="parameters.html#star">spin and surface controls</a>.</p>
 <footer><a href="sbh.html">← Single black hole</a><a href="bhbh.html">Binary black holes →</a></footer>

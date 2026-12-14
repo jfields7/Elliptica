@@ -1,0 +1,133 @@
+# One outer iteration. Each schedule uses its first value.
+
+# Set the orbit
+Project = BH_BH_binary_initial_data
+BHBH_separation = 55.
+BHBH_angular_velocity = auto
+BHBH_start_off = parameter_file
+
+# Measure the total momenta
+BHBH_observe_ADM_P = S_obj1+S_obj2,default
+BHBH_observe_ADM_J = S_obj1+S_obj2,default
+
+# Reduce net linear momentum
+BHBH_P_ADM_control_method = adjust(x_CM,y_CM)
+BHBH_P_ADM_control_update_weight = 0.
+BHBH_P_ADM_control_tolerance = 1E-8
+BHBH_P_ADM_control_threshold = 10
+
+# Specify mass and spin
+BH1_irreducible_mass = 7.0
+BH1_chi_x = 0.
+BH1_chi_y = 0.
+BH1_chi_z = 0.
+BH1_boost_Vx = off
+
+# Set the excision boundary
+BH1_Eq_inner_BC_fields = XCTS
+BH1_Eq_inner_BC_beta = alpha+Omega*r
+BH1_Eq_inner_BC_alpha = none
+BH1_start_off = IsoSchild
+BH1_surface_type = perfect_s2
+BH1_surface_Ylm_max_l = 1
+
+# Tune radius and spin separately
+BH1_tune_BH_radius_criteria = fix_irreducible_mass
+BH1_mass_tolerance = 1E-8
+BH1_radius_update_weight = 0.
+BH1_spin_update_weight = 0.
+BH1_spin_tolerance = 1E-3
+
+# Give the second horizon independent targets
+BH2_irreducible_mass = 7.0
+BH2_chi_x = 0.
+BH2_chi_y = 0.
+BH2_chi_z = 0.
+BH2_boost_Vx = off
+
+BH2_Eq_inner_BC_fields = XCTS
+BH2_Eq_inner_BC_beta = alpha+Omega*r
+BH2_Eq_inner_BC_alpha = none
+BH2_start_off = IsoSchild
+BH2_surface_type = perfect_s2
+BH2_surface_Ylm_max_l = 1
+
+BH2_tune_BH_radius_criteria = fix_irreducible_mass
+BH2_mass_tolerance = 1E-8
+BH2_radius_update_weight = 0.
+BH2_spin_update_weight = 0.
+BH2_spin_tolerance = 1E-3
+
+# Seed the fields
+SYS_initialize = IsoSchild+IsoSchild
+SYS_initialize_fields = XCTS
+
+# Prescribe the free data
+Free_data_conformal_metric = flat
+Free_data_conformal_Christoffel_symbol = flat
+Free_data_conformal_Ricci = flat
+Free_data_trK = zero
+
+# Build the constraints and sources
+ADM_constraints_method = from_scratch
+ADM_B1I_form = inspiral
+ADM_compute_adm_Kuu_method = use_AIJ
+
+# Save restart data
+checkpoint_every = 0h
+
+# Compute derivatives and interpolate
+Derivative_Method = Spectral
+Interpolation_Method = Spectral
+Fourier_Transformation_Method = RFT
+dF/du_for_Newton_Method = Spectral
+
+# Place the objects
+grid_kind = SplitCubedSpherical(BH+BH)
+grid_set_BH1 = left,excised
+grid_set_BH2 = right,excised
+grid_BH1_central_box_length = auto
+grid_BH2_central_box_length = auto
+grid_outermost_radius = 1E5
+grid_verbose = no
+
+# Count points and iterations
+n_a = 8
+n_b = 8
+n_c = 12
+grid_SplitCS_max_n_a = 400
+grid_SplitCS_max_n_b = 400
+grid_SplitCS_max_n_c = 400
+
+# Match each equation to a region
+Eq_type = Elliptic
+Eq_elliptic_test = no
+Eq_psi = XCTS_curve_excision_Type1_DDM, .*
+Eq_alphaPsi = XCTS_curve_excision_Type2_DDM, .*
+Eq_B0_U0 = XCTS_flat_excision_Type1_DDM , .*
+Eq_B0_U1 = XCTS_flat_excision_Type1_DDM , .*
+Eq_B0_U2 = XCTS_flat_excision_Type1_DDM , .*
+
+# Mix the new fields with the previous solution
+Eq_update_method = relaxed_scheme
+Eq_update_weight_psi = 0.2
+Eq_update_weight_alphaPsi = 0.2
+Eq_update_weight_B0_U0 = 0.2
+Eq_update_weight_B0_U1 = 0.2
+Eq_update_weight_B0_U2 = 0.2
+
+# Distinguish a sweep from a Newton step
+solve_Order = psi,alphaPsi,B0_U0,B0_U1,B0_U2
+solve_Newton_Update_Weight = 1.
+solve_residual = 1E-10
+solve_residual_factor = 1E-5
+solve_Max_Iteration = 1
+solve_Max_Newton_Step = 1
+
+# Solve the linear systems
+solve_Method = DDM_Schur_Complement
+solve_UMFPACK_refinement_step = 0
+solve_UMFPACK_size = 1
+
+# Read the convergence history
+txt_output_0d = ham,mom,eq_residual

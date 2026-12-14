@@ -21,8 +21,12 @@
 <a href="sns.html">Single neutron star</a>
 <a href="bhbh.html">Binary black holes</a>
 <a href="nsns.html">Binary neutron stars</a>
+<a href="bns-worked.html">Worked binary example</a>
 <a href="bhns.html">Black hole and neutron star</a>
 <strong>Reference</strong>
+<a href="physics.html">Physics</a>
+<a href="methods.html">Numerical methods</a>
+<a href="diagnostics.html">Diagnostics</a>
 <a href="parameters.html">Parameter reference</a>
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
@@ -38,6 +42,7 @@
 <h1>Restarts and troubleshooting</h1></header>
 <section id="restart">
 <h2>Checkpoints</h2>
+<p>A checkpoint saves the state of a calculation so you can continue it later. Keep the input and checkpoint together. If you want to start a separate experiment, use a new folder.</p>
 <p>In SNS, <code>checkpoint_every = 0h</code> writes at every checkpoint opportunity. A positive interval such as <code>1h</code> sets a minimum elapsed time in hours. Set <code>never</code> to disable writes.</p>
 <p><strong>For a fresh SNS calculation, use a new file stem or directory.</strong> Even with <code>SNS_start_off = parameter_file</code>, <a href="../../Src/Projects/Single_NS_Initial_Data/sns_initialize.c">SNS initialization</a> checks the previous numbered run for a complete checkpoint. Look for <code>checkpoint file found at</code> in the log.</p>
 <p>To select a particular SNS checkpoint, edit a copy of its input as shown below. Replace the path with the actual file. Saved parameters take precedence on restart. Use <code>modify:</code> for intentional overrides.</p>
@@ -49,6 +54,8 @@ modify:checkpoint_every = 1h</pre>
 <section id="help">
 <h2>Troubleshooting</h2>
 <dl>
+<dt><strong>Missing results</strong></dt>
+<dd>Elliptica writes output beside the input file. Check the run directory and the log for a restart or a new numbered output directory. The short 3D tutorials redirect solver output and errors to <code>$run/*.log</code>.</dd>
 <dt><strong>Missing headers or unresolved symbols during the build</strong></dt>
 <dd>Check the SuiteSparse include directory and UMFPACK link flag. For missing LAPACK routines such as <code>dgetrf</code>, check the LP64 provider in <code>MyConfig</code>. See the <a href="../../README.md">README</a> for library alternatives and Schur solver options.</dd>
 <dt><strong>Project unavailable</strong></dt>

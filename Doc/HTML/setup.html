@@ -21,8 +21,12 @@
 <a href="sns.html">Single neutron star</a>
 <a href="bhbh.html">Binary black holes</a>
 <a href="nsns.html">Binary neutron stars</a>
+<a href="bns-worked.html">Worked binary example</a>
 <a href="bhns.html">Black hole and neutron star</a>
 <strong>Reference</strong>
+<a href="physics.html">Physics</a>
+<a href="methods.html">Numerical methods</a>
+<a href="diagnostics.html">Diagnostics</a>
 <a href="parameters.html">Parameter reference</a>
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
@@ -30,23 +34,30 @@
 </nav>
 <nav id="topics" aria-label="On this page">
 <strong>On this page</strong>
+<a href="#location">Working directory</a>
 <a href="#requirements">Build requirements</a>
 <a href="#build">Build</a>
-<a href="#run">Run a parameter file</a>
+<a href="#run">TOV verification run</a>
+<a href="#edit">Change the mass</a>
 </nav>
 <main id="main">
 <header><small>User guide</small>
 <h1>Build and run</h1></header>
+<section id="location">
+<h2>Working directory</h2>
+<p>The examples assume Bash on Linux and run from the Elliptica repository root, the directory containing <code>GNUmakefile</code>. If you already have <code>Exe/elliptica</code>, skip to <a href="#run">the verification run</a>.</p>
+<p>Each tutorial uses a fresh directory, <code>$run</code>, for its inputs and results. When revisiting a calculation, set <code>run</code> to the existing directory. Use paths without spaces or shell metacharacters.</p>
+</section>
 <section id="requirements">
 <h2>Build requirements</h2>
-<p>The default configuration uses a Unix shell and the following tools and libraries. Install the development packages so the compiler can find the headers and the linker can find the libraries.</p>
+<p>On a cluster, check the available compiler and library modules first. For a system installation, include the development headers and libraries.</p>
 <ul>
 <li><strong>Build tools.</strong> Use Git to obtain the source and GNU Make to build it.</li>
 <li><strong>C compiler and OpenMP runtime.</strong> The template uses GCC with <code>-fopenmp</code>. If you switch compilers, use the matching OpenMP runtime and compiler flags.</li>
 <li><strong>SuiteSparse with UMFPACK.</strong> The sparse solver needs <code>umfpack.h</code> and <code>libumfpack</code>. If your machine lacks either file, <a href="umfpack.html">install UMFPACK in your home directory</a>.</li>
 <li><strong>BLAS and LAPACK.</strong> The dense solver needs one provider such as OpenBLAS with the <strong>LP64</strong> interface (32-bit integers). An ILP64 library can link successfully and still produce incorrect results or crashes.</li>
 </ul>
-<p>On Debian or Ubuntu, install the default dependencies with</p>
+<p>On a Debian or Ubuntu computer you administer, this command installs the default dependencies.</p>
 <pre>sudo apt install build-essential git libsuitesparse-dev libopenblas-dev</pre>
 <p><strong>Silo is optional.</strong> Install the Silo development library with HDF5 support only if you enable <code>Prints/pr_hdf5_silo</code> for 3D output. The template leaves this module disabled.</p>
 </section>
@@ -55,27 +66,45 @@
 <p>From the Elliptica repository root, create the local build configuration.</p>
 <pre>make MyConfig</pre>
 <p>This copies <a href="../Make/MyConfig.example">the configuration template</a> if <code>MyConfig</code> is absent. Check the compiler, <code>SPECIAL_INCS</code> and <code>SPECIAL_LIBS</code> against your installation. For a local installation, use the <a href="umfpack.html#configure">local include and library paths</a>. For a system installation on Linux, the template uses these settings.</p>
-<pre class="settings">CC = gcc
+<pre class="settings config">CC = gcc
 SPECIAL_INCS += -I/usr/include/suitesparse
 SPECIAL_LIBS += -lumfpack
 SPECIAL_LIBS += -lopenblas</pre>
-<p>Keep the template’s <code>PROJECT</code> entries for the tutorials, then compile the executable.</p>
+<p>Keep the default <code>PROJECT</code> entries to build all tutorial solvers.</p>
 <pre>make -j4</pre>
-<p>The default executable is <code>Exe/elliptica</code>. The four jobs above control compilation. To limit runtime parallelism for these examples, set the following in your shell.</p>
-<pre>export OMP_NUM_THREADS=2
-export OPENBLAS_NUM_THREADS=1</pre>
+<p>The default executable is <code>Exe/elliptica</code>. For missing headers or linker errors, see <a href="help.html#help">build troubleshooting</a>.</p>
 </section>
 <section id="run">
-<h2>Run a parameter file</h2>
-<p>Choose a complete input, copy it to a writable directory and edit the copy. Use a path without spaces or shell metacharacters. The output goes beside the input file.</p>
-<pre>run=$(mktemp -d)
+<h2>TOV verification run</h2>
+<p>The <a href="inputs/star.par">polytropic input</a> specifies a baryonic mass of 1.4 M☉ and 1001 radial points. Elliptica writes the results alongside the input file.</p>
+<pre>run=$(mktemp -d "$HOME/elliptica-XXXXXX")
 echo "$run"
-cp Doc/HTML/star.par "$run/star.par"
+cp Doc/HTML/inputs/star.par "$run/star.par"
+export OMP_NUM_THREADS=2
+export OPENBLAS_NUM_THREADS=1
 ./Exe/elliptica "$run/star.par"</pre>
-<p>Look for “TOV properties” in the terminal and <code>star_00/TOV_Star_00</code> in the temporary directory. Use a persistent directory for results you want to keep.</p>
-<p>Next, <a href="tov.html">inspect the radial profiles</a> or <a href="parameters.html#first">write your own input</a>.</p>
+<p>Expected values under <strong>TOV properties</strong>, rounded to six decimal places</p>
+<pre class="output">NS radius (Schwarzschild Coords.) = 9.682272
+ADM mass                          = 1.308101
+baryonic mass                     = 1.400000</pre>
+<pre>ls "$run/star_00/TOV_Star_00"
+tail -1 "$run/star_00/TOV_Star_00/mass.2d"</pre>
+<p>The final row of <code>mass.2d</code> should match the reported <a href="physics.html#stars">areal radius and ADM mass</a>.</p>
 </section>
-
+<section id="edit">
+<h2>Change the mass</h2>
+<p>To isolate the effect of mass, keep the pressure law and resolution fixed.</p>
+<pre>cp "$run/star.par" "$run/lighter.par"</pre>
+<p>In <code>lighter.par</code>, replace the existing mass assignment. Elliptica rejects duplicate parameter names.</p>
+<pre class="settings">TOV_star_baryonic_mass = 1.3</pre>
+<p>Run the edited file and compare the last rows of both profiles.</p>
+<pre>./Exe/elliptica "$run/lighter.par"
+tail -1 "$run/star_00/TOV_Star_00/mass.2d"
+tail -1 "$run/lighter_00/TOV_Star_00/mass.2d"</pre>
+<p>For the 1.3 M☉ input, expect an ADM mass of 1.221936 M☉ and an areal radius of 9.962499.</p>
+<p>See the <a href="tov.html">SLy sequence</a> for a different pressure law or the <a href="parameters.html#first">annotated parameter file</a> for the complete model.</p>
+</section>
+<footer><a href="index.html">← Tutorials</a><a href="tov.html">Spherical neutron star →</a></footer>
 </main>
 </body>
 </html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics · Elliptica</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="mobile"><a href="#contents">Documentation</a><a href="#topics">On this page</a></div>
+<nav id="contents" aria-label="Documentation">
+<a class="brand" href="index.html">Elliptica</a>
+<strong>Getting started</strong>
+<a href="index.html">Tutorials</a>
+<a href="setup.html">Build and run</a>
+<a href="umfpack.html">Install UMFPACK</a>
+<strong>Initial data</strong>
+<a href="tov.html">Spherical neutron star</a>
+<a href="sbh.html">Single black hole</a>
+<a href="sns.html">Single neutron star</a>
+<a href="bhbh.html">Binary black holes</a>
+<a href="nsns.html">Binary neutron stars</a>
+<a href="bns-worked.html">Worked binary example</a>
+<a href="bhns.html">Black hole and neutron star</a>
+<strong>Reference</strong>
+<a aria-current="page" href="physics.html">Physics</a>
+<a href="methods.html">Numerical methods</a>
+<a href="diagnostics.html">Diagnostics</a>
+<a href="parameters.html">Parameter reference</a>
+<a href="eos.html">Equation of state</a>
+<a href="examples.html">Example files</a>
+<a href="help.html">Restarts and troubleshooting</a>
+</nav>
+<nav id="topics" aria-label="On this page">
+<strong>On this page</strong>
+<a href="#initial">Initial data</a>
+<a href="#stars">Stellar structure</a>
+<a href="#geometry">Conformal geometry and horizons</a>
+<a href="#orbit">Orbital motion and spin</a>
+</nav>
+<main id="main">
+<header><small>Reference</small>
+<h1>Physics</h1></header>
+<section id="initial">
+<h2>Initial data</h2>
+<p>Elliptica constructs the spatial geometry, extrinsic curvature and matter fields on a single hypersurface. The Hamiltonian and momentum constraints relate these fields to the energy and momentum densities. For binary data, the solver seeks approximate equilibrium in a rotating frame. The iteration history describes the numerical solve at one separation, not the subsequent inspiral.</p>
+<p>The examples use geometric units with G = c = M☉ = 1. Binary separation and stellar coordinate radii depend on the coordinate system. Compare like radius definitions when changing models.</p>
+</section>
+<section id="stars">
+<h2>Stellar structure</h2>
+<p>The Tolman–Oppenheimer–Volkoff (TOV) equations describe hydrostatic equilibrium for a spherical, nonrotating relativistic star. Elliptica adjusts the central conditions to obtain a prescribed baryonic mass. An isolated TOV solution also supplies the initial stellar profile in the 3D examples.</p>
+<p>The polytropic equation of state P = Kρ₀<sup>Γ</sup> relates pressure to rest-mass density. Piecewise fits use a separate exponent in each density interval and match the pressure at the boundaries. See <a href="eos.html">equations of state</a> for coefficient and table conventions.</p>
+<dl>
+<dt>Baryonic and gravitational mass</dt>
+<dd>The baryonic mass integrates the rest mass of the fluid. The Arnowitt–Deser–Misner (ADM) mass describes the total gravitational energy of an asymptotically flat system. For the bound model in <a href="setup.html#run">the build check</a>, a baryonic mass of 1.4 M☉ gives an isolated ADM mass of 1.308101 M☉. To prescribe an isolated ADM mass, <a href="tov.html#mass">invert the TOV sequence</a> for the chosen pressure law.</dd>
+<dt>Areal and isotropic radii</dt>
+<dd>The areal radius R gives a sphere of area 4πR². Elliptica labels this the Schwarzschild coordinate radius. The isotropic radius labels the same surface in isotropic coordinates. TOV compactness uses the areal radius.</dd>
+<dt>Stellar surface</dt>
+<dd>For the cold stellar models in the tutorials, the surface is the level set of specific enthalpy h = 1. A fitted surface can follow rotational and tidal deformation. The <a href="diagnostics.html#stars">surface diagnostics</a> distinguish the quality of the fit from the physical deformation.</dd>
+</dl>
+</section>
+<section id="geometry">
+<h2>Conformal geometry and horizons</h2>
+<p>The extended conformal thin sandwich (XCTS) formulation separates prescribed geometric data from the fields determined by the elliptic solve. In the conformally flat examples the conformal metric is flat and the trace of the extrinsic curvature vanishes. The physical spatial metric includes a factor ψ⁴ and can still be curved.</p>
+<p>The five gravitational unknowns in the tutorials are the conformal factor ψ, the lapse product αψ and three components of the shift correction B₀. In binaries the background shift carries the prescribed orbital motion. The velocity potential φ is solved separately on each stellar region. See <a href="parameters.html#fields">free data and equation identifiers</a>.</p>
+<p>Black hole excision removes the interior from the computational domain. Inner boundary conditions supply data on the excision surface. The irreducible mass follows from the horizon area A as √(A / 16π). The Christodoulou mass also includes spin. See <a href="diagnostics.html#holes">horizon mass diagnostics</a>.</p>
+</section>
+<section id="orbit">
+<h2>Orbital motion and spin</h2>
+<p>Force balance adjusts the shared orbital frequency. Linear momentum control shifts the rotation center to reduce net ADM momentum. These controls act independently of the individual spin targets.</p>
+<p>For the default binary neutron star observer, the intrinsic spin is S = J − R × P, with J and P measured for the object and R its center. The dimensionless spin χ = S / M² depends on the mass convention. Zero stellar rotation parameters can still yield nonzero measured spins. See <a href="diagnostics.html#spin">spin normalization by project</a>.</p>
+<p>The system ADM mass includes the interaction between the components. Elliptica computes binding energy by subtracting the component reference masses from the system ADM mass. The <a href="diagnostics.html#system">binary diagnostics</a> specify the reference masses for each system.</p>
+</section>
+</main>
+</body>
+</html>

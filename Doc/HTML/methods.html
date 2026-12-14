@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numerical methods · Elliptica</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="mobile"><a href="#contents">Documentation</a><a href="#topics">On this page</a></div>
+<nav id="contents" aria-label="Documentation">
+<a class="brand" href="index.html">Elliptica</a>
+<strong>Getting started</strong>
+<a href="index.html">Tutorials</a>
+<a href="setup.html">Build and run</a>
+<a href="umfpack.html">Install UMFPACK</a>
+<strong>Initial data</strong>
+<a href="tov.html">Spherical neutron star</a>
+<a href="sbh.html">Single black hole</a>
+<a href="sns.html">Single neutron star</a>
+<a href="bhbh.html">Binary black holes</a>
+<a href="nsns.html">Binary neutron stars</a>
+<a href="bns-worked.html">Worked binary example</a>
+<a href="bhns.html">Black hole and neutron star</a>
+<strong>Reference</strong>
+<a href="physics.html">Physics</a>
+<a aria-current="page" href="methods.html">Numerical methods</a>
+<a href="diagnostics.html">Diagnostics</a>
+<a href="parameters.html">Parameter reference</a>
+<a href="eos.html">Equation of state</a>
+<a href="examples.html">Example files</a>
+<a href="help.html">Restarts and troubleshooting</a>
+</nav>
+<nav id="topics" aria-label="On this page">
+<strong>On this page</strong>
+<a href="#radial">Radial resolution</a>
+<a href="#grid">Grid and spectral representation</a>
+<a href="#iterations">Iteration and relaxation</a>
+<a href="#linear">Linear systems</a>
+<a href="#convergence">Stopping tests and convergence</a>
+</nav>
+<main id="main">
+<header><small>Reference</small>
+<h1>Numerical methods</h1></header>
+<section id="radial">
+<h2>Radial resolution</h2>
+<p>The TOV grid includes the center and the stellar surface. Simpson integration requires an even number of intervals, hence an odd point count. The sequence 1001, 2001, 4001 doubles the interval count at each refinement. Compare the ADM mass and radius at fixed baryonic mass and equation of state, as in the <a href="tov.html#resolution">radial resolution study</a>.</p>
+</section>
+<section id="grid">
+<h2>Grid and spectral representation</h2>
+<p>The split cubed-spherical grid divides the domain into patches. On a spherical shell, a and b span a face and c runs radially. A central box covers the stellar interior near the origin of the local coordinates. A black hole grid can terminate at an excision surface.</p>
+<p>Resolution settings specify point counts along the three local coordinates. The <code>grid_SplitCS_max_n_*</code> limits determine when to subdivide a direction. For example, a request of 24 with a cap of 12 produces two subdomains of 12 points each. See <a href="parameters.html#grid">grid parameters</a> for uneven splits.</p>
+<p>Each patch carries a spectral expansion of the fields. Differentiation acts on this representation, and interpolation evaluates it at new points when the grid changes. The tutorials use the regular Fourier transform (<code>RFT</code>) for expansion coefficients. The Newton Jacobian describes the response of equation residuals to changes in the fields.</p>
+</section>
+<section id="iterations">
+<h2>Iteration and relaxation</h2>
+<p>The <a href="parameters.html#schedule">parameter schedules</a> advance with outer iterations. A resolution stage spans the iterations with a given set of point counts. Surface fitting and orbital controls can change partway through a stage.</p>
+<table>
+<thead><tr><th scope="col">Level</th><th scope="col">Operation</th><th scope="col">Controls</th></tr></thead>
+<tbody>
+<tr><td>Outer iteration</td><td>Update model and grid, solve the fields and record diagnostics.</td><td>Grid and control schedules</td></tr>
+<tr><td>Equation sweep</td><td>Visit the fields in the prescribed order and mix the updated solution with the previous one.</td><td><code>solve_Order</code>, <code>solve_Max_Iteration</code>, <code>Eq_update_weight_*</code></td></tr>
+<tr><td>Newton step</td><td>Linearize a field equation and apply a weighted correction.</td><td><code>solve_Max_Newton_Step</code>, <code>solve_Newton_Update_Weight</code></td></tr>
+</tbody></table>
+<p>In the relaxed scheme, a field with weight w retains a fraction 1 − w of the previous value. The tutorial settings apply a full Newton correction within the field solve and retain 20% of the proposed field change after the sweep. The two weights act at different stages.</p>
+</section>
+<section id="linear">
+<h2>Linear systems</h2>
+<p>The domain decomposition method (DDM) eliminates patch interiors and couples the interface unknowns through a Schur complement. The <a href="parameters.html#solve_ddm_schur_patch_solver">patch solver</a> selects dense LAPACK or sparse UMFPACK factorization. The interface solver has separate settings for factorization reuse and iterative convergence.</p>
+</section>
+<section id="convergence">
+<h2>Stopping tests and convergence</h2>
+<p>In the tutorial solves, a patch requests another Newton correction while its RMS residual exceeds both the absolute tolerance and the relative tolerance times its initial residual. With an initial residual of 10⁻³, an absolute tolerance of 10⁻¹⁰ and a relative factor of 10⁻⁵, the effective threshold is 10⁻⁸. The step cap can end the solve earlier.</p>
+<p>Assess convergence at fixed resolution from the histories of field residuals, constraint violations and physical observables. Compare settled values between resolutions to estimate sensitivity to discretization. A change immediately after refinement can also reflect interpolation and further iteration. The <a href="diagnostics.html#checks">diagnostics guide</a> covers these checks and the <a href="bns-worked.html#patches">binary example</a> compares patch maxima.</p>
+</section>
+</main>
+</body>
+</html>

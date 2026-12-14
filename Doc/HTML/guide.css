@@ -69,6 +69,17 @@ code, pre { font: .92em/1.6 var(--mono) }
 code, th { background: #f1f4f8 }
 code { padding: .1em .22em }
 pre { background: #182b42; color: #f3f7ff; padding: 1rem; overflow: auto; border-radius: .4rem }
+pre::before {
+  content: "Terminal";
+  display: block;
+  margin-bottom: .5rem;
+  font: 600 .8rem/1.4 system-ui, sans-serif;
+  color: #c6ddff;
+}
+pre.input::before, pre.settings::before { content: "Parameter file"; color: var(--accent) }
+pre.config::before { content: "MyConfig" }
+pre.output::before { content: "Example output"; color: var(--muted) }
+pre.output { color: var(--ink); background: var(--panel); border: 1px solid var(--line); white-space: pre-wrap }
 pre.input, pre.settings {
   background: var(--panel);
   color: var(--ink);
@@ -140,5 +151,6 @@ table:has(caption) :is(td, th):not(:first-child) { text-align: right }
   main { padding: 0 }
   #lookup, #topics, #contents, .mobile, footer { display: none }
   pre { white-space: pre-wrap; color: black; background: white }
+  pre::before { color: black }
   h2, h3, dt { break-after: avoid }
 }

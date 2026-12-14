@@ -21,8 +21,12 @@
 <a href="sns.html">Single neutron star</a>
 <a href="bhbh.html">Binary black holes</a>
 <a aria-current="page" href="nsns.html">Binary neutron stars</a>
+<a href="bns-worked.html">Worked binary example</a>
 <a href="bhns.html">Black hole and neutron star</a>
 <strong>Reference</strong>
+<a href="physics.html">Physics</a>
+<a href="methods.html">Numerical methods</a>
+<a href="diagnostics.html">Diagnostics</a>
 <a href="parameters.html">Parameter reference</a>
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
@@ -43,7 +47,7 @@
 <main id="main">
 <header><small>Tutorial 5 of 6</small>
 <h1>Binary neutron stars</h1></header>
-<p>Give two neutron stars the same equation of state, then vary one mass or the separation.</p>
+<p>The <a href="#run">short run</a> uses equal baryonic masses of 1.4 M☉ at coordinate separation 50.</p>
 <section id="input">
 <h2>Read the input</h2>
 <p>These blocks follow the <a href="../../Src/Projects/NS_NS_Binary_Initial_Data/NSNS_ParFiles/NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosK96.7--d50_optim_nab8.par">full NSNS parameter file</a> in order, omitting comments and inactive stages. The <a href="#run">short check</a> takes only the first value of each schedule. To reconstruct the full run, copy the parameter blocks in order, stopping before “Run a short check”.</p>
@@ -56,18 +60,18 @@ NSNS_start_off = parameter_file</pre>
 <h3>Measure the total momenta</h3>
 <pre class="input">NSNS_observe_ADM_P = S_obj1+S_obj2,default
 NSNS_observe_ADM_J = S_obj1+S_obj2,default</pre>
-<p>P denotes linear momentum and J angular momentum. Both use Arnowitt–Deser–Misner (ADM) quantities. <code>S_obj1+S_obj2</code> adds surface contributions from the two objects. The word after the comma selects the default evaluation for that method. Measuring J alone does not drive it toward a target.</p>
+<p><code>S_obj1+S_obj2,default</code> sums the two surface contributions to ADM linear and angular momentum. The <a href="parameters.html#binary">control settings</a> determine which quantities are adjusted.</p>
 <h3>Reduce net linear momentum</h3>
 <pre class="input">NSNS_P_ADM_control_method = adjust(x_CM,y_CM)
 NSNS_P_ADM_control_update_weight = 0.(x10)-&gt;0.2
 NSNS_P_ADM_control_tolerance = 1E-8
 NSNS_P_ADM_control_threshold = 10</pre>
 <p><code>adjust(x_CM,y_CM)</code> moves the rotation center in the orbital plane. The x offset corrects y momentum and the y offset corrects x momentum. The weight stays zero for ten outer iterations, then takes 20% of each proposed correction. The final value persists through the remaining grid stages.</p>
-<p>The tolerance and threshold bound the momentum error for which the correction is applied. At or below 1E-8 the error is small enough. At or above 10 the update is suppressed. Neither bound ends the outer loop.</p>
+<p>Momentum control applies only for errors between 1E-8 and 10. These bounds do not terminate the solve.</p>
 <h2 id="matter">Configure the stellar matter</h2>
 <h3 id="mass">Choose the stellar mass</h3>
 <pre class="input">NS1_baryonic_mass = 1.4</pre>
-<p>The supplied 1.4 is a baryonic rest mass in solar masses. If you want a specified gravitational mass, <a href="tov.html#mass">convert it using an isolated TOV model</a> before editing this line.</p>
+<p>The target is 1.4 M☉ in baryonic mass. For an isolated ADM mass target, use the <a href="tov.html#mass">TOV conversion</a>.</p>
 <p>Set <code>NS1_baryonic_mass</code> and <code>NS2_baryonic_mass</code> independently. For two identical K = 96.7 stars with isolated ADM masses of 1.4 M☉ each, use 1.5086680 for both baryonic targets at 1001 TOV points. The total binary ADM mass includes orbital binding.</p>
 <h3>Set the pressure law and rotation</h3>
 <pre class="input">NS1_EoS_description = K96
@@ -78,7 +82,7 @@ NS1_EoS_Gamma = [2]
 NS1_Omega_x = 0.
 NS1_Omega_y = 0.
 NS1_Omega_z = 0.</pre>
-<p>The description labels the output. <code>polytropic</code> uses P = Kρ₀<sup>Γ</sup> in geometric units (G = c = M☉ = 1). The single entries in <code>K0</code> and <code>Gamma</code> give K = 96.7 and Γ = 2. The three <code>Omega</code> values set the stellar rotation vector to zero. The binary can still orbit.</p>
+<p>The description labels the output. Use <a href="physics.html#stars">polytropic coefficients</a> in geometric units. The single entries in <code>K0</code> and <code>Gamma</code> give K = 96.7 and Γ = 2. The three <code>Omega</code> values set the stellar rotation vector to zero. The <a href="physics.html#orbit">orbital frequency</a> is set separately.</p>
 <h3>Locate the stellar surface</h3>
 <pre class="input">NS1_surface_type = perfect_s2-&gt;topology_s2
 NS1_surface_finder = bisection
@@ -139,7 +143,7 @@ SYS_initialize_fields = XCTS</pre>
 Free_data_conformal_Christoffel_symbol = flat
 Free_data_conformal_Ricci = flat
 Free_data_trK = zero</pre>
-<p>The conformal metric sets spatial geometry before rescaling. The Christoffel symbols describe its connection and the Ricci tensor its curvature. All three use the flat prescription here. <code>trK = zero</code> sets the trace of the extrinsic curvature to zero. Keep these choices consistent when changing the seed geometry.</p>
+<p>Use <code>flat</code> for all three conformal geometry settings and <code>zero</code> for <code>Free_data_trK</code>. See <a href="physics.html#geometry">XCTS free data</a>.</p>
 <h3>Build the constraints and sources</h3>
 <pre class="input">ADM_constraints_method = from_scratch
 ADM_B1I_form = inspiral
@@ -155,7 +159,7 @@ Tij_NS_gConf = general</pre>
 Interpolation_Method = Spectral
 Fourier_Transformation_Method = RFT
 dF/du_for_Newton_Method = Spectral</pre>
-<p>Spectral differentiation uses the polynomial expansion on each patch. Spectral interpolation evaluates that expansion at new points, for example after a grid change. <code>RFT</code> selects the regular Fourier transform for expansion coefficients. The last line selects spectral differentiation for the Newton Jacobian, the derivative of equation residuals with respect to field values.</p>
+<p>Use <a href="methods.html#grid">spectral differentiation and interpolation</a> with <code>RFT</code> for the expansion coefficients and a spectral Newton Jacobian.</p>
 <h2 id="mesh">Choose the grid and schedule</h2>
 <h3>Place the objects</h3>
 <pre class="input">grid_kind = SplitCubedSpherical(NS+NS)
@@ -174,7 +178,7 @@ grid_SplitCS_max_n_a = 40
 grid_SplitCS_max_n_b = 40
 grid_SplitCS_max_n_c = 40</pre>
 <p>The a and b directions span a cubed-sphere face. The c direction runs radially. <code>(xN)</code> repeats a value for N outer iterations. The full file spends 80 iterations at 8 × 8 × 12, then 60 at 10 × 10 × 14 and 50 at each of three finer resolutions. That gives 290 outer iterations.</p>
-<p>The three <code>max_n</code> values cap the count per subdomain in each direction. Exceeding a cap splits that direction. Here all counts fit. The caps do not request extra points.</p>
+<p>The requested resolutions stay below the <a href="methods.html#grid">subdomain limits</a>, so no additional splits occur.</p>
 <h2 id="equations">Solve and check the fields</h2>
 <h3>Match each equation to a region</h3>
 <pre class="input">Eq_type = Elliptic
@@ -189,7 +193,7 @@ Eq_B0_U0 = XCTS_flat_excision_Type1_DDM, .*
 Eq_B0_U1 = XCTS_flat_excision_Type1_DDM, .*
 Eq_B0_U2 = XCTS_flat_excision_Type1_DDM, .*</pre>
 <p><code>Elliptic</code> selects the spatial equation solver. With <code>Eq_elliptic_test = no</code>, it skips extra analysis after each sweep and still computes final residuals. In each field assignment, the text before the comma selects a registered equation and boundary condition. The text after it selects the region. The potentials <code>phi1</code> and <code>phi2</code> are solved on separate stellar regions. Each alias maps its equation to the local field called <code>phi</code>.</p>
-<p><code>.*</code> matches all patches. The five gravitational unknowns are the conformal factor ψ, the lapse multiplied by ψ, and the three components of the solved shift vector B₀. The type numbers name implementations in the <a href="../../Src/Main/Modules/Physics/Equation/eq_main.c">equation registry</a>. They do not specify accuracy or resolution.</p>
+<p>Apply the five <a href="physics.html#geometry">gravitational equations</a> to all patches with <code>.*</code>. The type numbers select implementations in the <a href="../../Src/Main/Modules/Physics/Equation/eq_main.c">equation registry</a>.</p>
 <h3>Mix the new fields with the previous solution</h3>
 <pre class="input">Eq_update_method = relaxed_scheme
 Eq_update_weight_phi1 = 0.2
@@ -199,7 +203,7 @@ Eq_update_weight_alphaPsi = 0.2
 Eq_update_weight_B0_U0 = 0.2
 Eq_update_weight_B0_U1 = 0.2
 Eq_update_weight_B0_U2 = 0.2</pre>
-<p><code>relaxed_scheme</code> gives each field its own weight after a sweep. All are 0.2 here. If the previous ψ at a point is 1.0 and the solve proposes 1.1, the value carried forward is 1.02. Changing only the ψ weight leaves the other fields’ mixing fractions unchanged.</p>
+<p>Each field accepts 20% of the proposed change after a sweep. Use the corresponding <code>Eq_update_weight_*</code> to adjust <a href="methods.html#iterations">relaxation</a> independently.</p>
 <h3>Distinguish a sweep from a Newton step</h3>
 <pre class="input">solve_Order = phi1,phi2,psi,alphaPsi,B0_U0,B0_U1,B0_U2
 solve_Newton_Update_Weight = 1.
@@ -207,40 +211,48 @@ solve_residual = 1E-10
 solve_residual_factor = 1E-5
 solve_Max_Iteration = 1
 solve_Max_Newton_Step = 1</pre>
-<p>Read <code>solve_Order</code> from left to right for one sweep. <code>Max_Iteration = 1</code> requests one sweep per outer iteration. <code>Max_Newton_Step = 1</code> allows at most one Newton correction per field. Weight 1 takes the full Newton correction before the separate field mixing above.</p>
-<p>On each patch, compare the RMS residual with 1E-10 and with 1E-5 times its starting value. A patch requests another correction only while it exceeds both limits, subject to the step cap. A single step can finish above both limits. Inspect the diagnostics before interpreting the solution.</p>
+<p>Each outer iteration runs one sweep in <code>solve_Order</code>, with at most one full Newton correction per field.</p>
+<p>The step cap can end the solve above both <a href="methods.html#convergence">residual tolerances</a> (absolute 1E-10, relative 1E-5).</p>
 <h3>Solve the linear systems</h3>
 <pre class="input">solve_Method = DDM_Schur_Complement
 solve_UMFPACK_refinement_step = 0
 solve_UMFPACK_size = 1</pre>
-<p>Domain decomposition (DDM) breaks the problem into patches. The Schur complement couples the solutions at their interfaces. The zero refinement setting disables extra UMFPACK refinement steps where applicable. The size flag selects long indices (1) for UMFPACK. These settings leave the <a href="parameters.html#solver">choice of patch solver</a> at its default.</p>
+<p>The <a href="methods.html#linear">Schur complement solve</a> uses the default patch solver. UMFPACK uses long indices with iterative refinement disabled.</p>
 <h3>Read the convergence history</h3>
 <pre class="input">txt_output_0d = ham,mom,eq_residual</pre>
-<p><code>0d</code> reduces each field to scalar norms per patch and iteration. <code>ham</code> and <code>mom</code> track the Hamiltonian and momentum constraints. <code>eq_residual</code> tracks the field equations. Read the headers in <code>Diagnostics_00/*_0d.txt</code> for the maximum, L1 and L2 norms. Compare the same patch and norm over successive iterations.</p>
+<p>This selection writes constraint and equation residuals to <code>Diagnostics_00/*_0d.txt</code>. See <a href="diagnostics.html#norms">patch norms</a>.</p>
 </section>
+<p>For a numerical example, <a href="bns-worked.html">follow two stars with isolated ADM masses of 1.4 M☉</a> and compare the measured masses and residuals with the requested model.</p>
 <section id="run">
 <h2>Run a short check</h2>
-<p>From the repository root, use this command to copy just the first value of each schedule into a temporary input. The original file stays intact. The two substitutions remove repetition counts and later stages in this specific example.</p>
-<pre>run=$(mktemp -d)
+<p>The <a href="inputs/nsns.par">one-iteration input</a> uses the first value of each schedule. Run from the <a href="setup.html#location">repository root</a>.</p>
+<pre>run=$(mktemp -d "$HOME/elliptica-XXXXXX")
 echo "$run"
-src=Src/Projects/NS_NS_Binary_Initial_Data/NSNS_ParFiles
-input="$src/NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosK96.7--d50_optim_nab8.par"
-sed -E -e 's/\(x[0-9]+\).*//' -e 's/-&gt;.*//' "$input" &gt; "$run/nsns.par"
-OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 ./Exe/elliptica "$run/nsns.par" &gt; "$run/nsns.log" 2&gt;&amp;1
+cp Doc/HTML/inputs/nsns.par "$run/nsns.par"
+export OMP_NUM_THREADS=2
+export OPENBLAS_NUM_THREADS=1
+./Exe/elliptica "$run/nsns.par" &gt; "$run/nsns.log" 2&gt;&amp;1
 tail "$run/nsns.log"</pre>
 </section>
 <section id="results">
 <h2>Check the first iteration</h2>
-<pre>grep -E 'baryonic_mass|NSNS_separation|NSNS_angular_velocity' "$run/nsns_00"/*/NSNS_properties.txt</pre>
+<pre>grep baryonic_mass "$run/nsns_00"/*/NSNS_properties.txt
+grep separation "$run/nsns_00"/*/NSNS_properties.txt
+grep angular_velocity "$run/nsns_00"/*/NSNS_properties.txt</pre>
 <p>Find both target masses and their current values. The first iteration uses an 8 × 8 × 12 grid and spherical surfaces, with force balance disabled. It checks initialization and output only. In the full file each surface changes to <code>topology_s2</code> on the next iteration.</p>
 <aside>To vary separation, edit <code>NSNS_separation</code> in the full input and keep both matter blocks fixed. Follow the orbital frequency after <a href="parameters.html#binary">force balance</a> activates. To set isolated gravitational masses, <a href="tov.html#mass">convert each mass separately</a>.</aside>
+<p>See <a href="diagnostics.html#stars">mass definitions</a> and <a href="diagnostics.html#files">where to find the iteration history</a>.</p>
 </section>
 <section id="change">
 <h2>Change the model</h2>
-<p>For a longer run, copy the full input to a fresh path. Edit the copy before launching it. Keep the same shell open so <code>$input</code> still refers to the original file.</p>
-<pre>cp "$input" "$run/nsns_full.par"</pre>
+<details><summary>Prepare and run the full calculation</summary>
+<p>Copy the full input to a fresh path before changing the model.</p>
+<pre>src=Src/Projects/NS_NS_Binary_Initial_Data/NSNS_ParFiles
+input="$src/NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosK96.7--d50_optim_nab8.par"
+cp "$input" "$run/nsns_full.par"</pre>
 <p>Review the <a href="parameters.html#schedule">active schedules</a> and <a href="help.html#help">memory requirements</a> first. Use a persistent directory for research runs.</p>
 <pre>./Exe/elliptica "$run/nsns_full.par"</pre>
+</details>
 </section>
 <footer><a href="bhbh.html">← Binary black holes</a><a href="bhns.html">Black hole and neutron star →</a></footer>
 </main>

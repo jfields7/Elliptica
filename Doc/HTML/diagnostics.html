@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnostics · Elliptica</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="mobile"><a href="#contents">Documentation</a><a href="#topics">On this page</a></div>
+<nav id="contents" aria-label="Documentation">
+<a class="brand" href="index.html">Elliptica</a>
+<strong>Getting started</strong>
+<a href="index.html">Tutorials</a>
+<a href="setup.html">Build and run</a>
+<a href="umfpack.html">Install UMFPACK</a>
+<strong>Initial data</strong>
+<a href="tov.html">Spherical neutron star</a>
+<a href="sbh.html">Single black hole</a>
+<a href="sns.html">Single neutron star</a>
+<a href="bhbh.html">Binary black holes</a>
+<a href="nsns.html">Binary neutron stars</a>
+<a href="bns-worked.html">Worked binary example</a>
+<a href="bhns.html">Black hole and neutron star</a>
+<strong>Reference</strong>
+<a href="physics.html">Physics</a>
+<a href="methods.html">Numerical methods</a>
+<a aria-current="page" href="diagnostics.html">Diagnostics</a>
+<a href="parameters.html">Parameter reference</a>
+<a href="eos.html">Equation of state</a>
+<a href="examples.html">Example files</a>
+<a href="help.html">Restarts and troubleshooting</a>
+</nav>
+<nav id="topics" aria-label="On this page">
+<strong>On this page</strong>
+<a href="#files">Files and iterations</a>
+<a href="#stars">Stellar masses and surfaces</a>
+<a href="#holes">Black hole masses</a>
+<a href="#spin">Spin and orbital motion</a>
+<a href="#system">Binary properties</a>
+<a href="#norms">Constraints and residuals</a>
+<a href="#checks">Assess a run</a>
+</nav>
+<main id="main">
+<header><small>Reference</small>
+<h1>Diagnostics</h1></header>
+<p>Compare measured quantities with their targets in the properties history and inspect the per-patch field residuals. The examples use the <a href="bns-worked.html#pair">worked binary</a>. See <a href="physics.html">physical conventions</a> and <a href="methods.html#convergence">solver stopping tests</a> for interpretation.</p>
+<section id="files">
+<h2>Files and iterations</h2>
+<p>Each resolution has its own directory. Here <code>$run</code> refers to the output directory from the <a href="bns-worked.html#pair">worked binary example</a>.</p>
+<pre>stage="$run/pair_00/NSNS_pair_8x8x12_00"
+ls "$stage"
+grep "# iteration" "$stage"/Diagnostics_00/NSNS_properties.txt</pre>
+<table>
+<thead><tr><th scope="col">Path relative to the stage</th><th scope="col">What it contains</th></tr></thead>
+<tbody>
+<tr><td><code>NSNS_properties.txt</code></td><td>Latest snapshot. Each analysis overwrites the previous record.</td></tr>
+<tr><td><code>Diagnostics_00/NSNS_properties.txt</code></td><td>History. Each analysis appends a block starting with <code># iteration =</code>. Use this file for plots.</td></tr>
+<tr><td><code>Diagnostics_00/*_0d.txt</code></td><td>One file per patch, with a header and one row per recorded iteration for the <a href="parameters.html#txt_output_0d">selected fields</a>.</td></tr>
+</tbody></table>
+<p>Replace <code>NSNS</code> in the filename with <code>SNS</code>, <code>SBH</code>, <code>BHNS</code> or <code>BHBH</code> for the other 3D projects. Check the actual diagnostics directory suffix for your run. Match properties and patch rows by stage and recorded iteration. An inner Newton step does not produce another properties record.</p>
+<h3>Track both mass errors</h3>
+<p>Run the <a href="../../Scripts/Postprocessing/diagnostics.py">diagnostics script</a> from the repository root with Python 3. It uses only the standard library. Give <code>masses</code> the directory containing the NSNS history.</p>
+<pre id="mass-history">diag="$stage/Diagnostics_00"
+python3 Scripts/Postprocessing/diagnostics.py masses "$diag"</pre>
+<p>Each row gives the iteration followed by signed errors for NS1 and NS2. The script calculates 100 × (current / target − 1). A positive value means excess rest mass.</p>
+<p>The worked example prints <code>0 14.618 14.953</code>. This tells you how far each star is from its target. You need multiple records to tell whether either error is decreasing.</p>
+</section>
+<section id="stars">
+<h2>Stellar masses and surfaces</h2>
+<p>Use <code>NS1_</code> and <code>NS2_</code> for two stars, or <code>NS_</code> for a single star or a mixed pair. The following values come from the first record of the <a href="bns-worked.html#measure">worked example</a>. Masses are in solar masses with G = c = M☉ = 1.</p>
+<table>
+<thead><tr><th scope="col">Field</th><th scope="col">Value</th><th scope="col">How to read it</th></tr></thead>
+<tbody>
+<tr><td><code>NS1_baryonic_mass</code></td><td>1.508668</td><td>Prescribed rest mass. The isolated calibration at this target gave an ADM mass of 1.400000.</td></tr>
+<tr><td><code>NS1_baryonic_mass_current</code></td><td>1.729204</td><td>Rest mass integrated over the current star. Compare this with the target above.</td></tr>
+<tr><td><code>NS1_ADM_mass</code></td><td>1.417231</td><td>Object contribution computed from a volume integral over NS1 with the default observer. It excludes the rest of the grid.</td></tr>
+<tr><td><code>NS1_TOV_ADM_mass</code></td><td>1.579477</td><td>ADM mass of an isolated spherical model with the same equation of state and the <strong>current</strong> baryonic mass of 1.729204.</td></tr>
+<tr><td><code>NS1_Komar_mass</code></td><td>1.410795</td><td>Komar mass from the object surface with the default observer. Use the system value for the virial check.</td></tr>
+</tbody></table>
+<p>The <a href="../../Src/Projects/NS_NS_Binary_Initial_Data/nsns_analyze.c">binary analysis</a> updates the TOV quantities only when the auxiliary stellar solve succeeds. If it fails, a previous or default value can remain in the output. Check the log before interpreting the mass ratio or binding energy.</p>
+<dl>
+<dt><code>NS1_TOV_radius</code> and <code>NS1_TOV_compactness</code></dt>
+<dd>The reported radius is isotropic. Compactness uses the isolated ADM mass divided by the Schwarzschild areal radius. Dividing by the printed isotropic radius gives a different value.</dd>
+<dt><code>NS1_min_radius</code> and <code>NS1_max_radius</code></dt>
+<dd>Smallest and largest coordinate radii of the stellar surface in the 3D model. Track their spread as the fitted star deforms.</dd>
+<dt><code>NS1_enthalpy_L2_residual</code></dt>
+<dd>RMS of the surface root finder’s residuals over its angular samples. Compare with <a href="parameters.html#NS_enthalpy_allowed_residual">the surface tolerance</a> after fitting starts. A zero on the initial spherical stage cannot demonstrate a successful fit.</dd>
+<dt><code>NS1_mass_shedding_indicator</code></dt>
+<dd>The <a href="../../Src/Main/Modules/Physics/Star/star_NS_surface.c">surface routine</a> divides the radial derivative of log enthalpy at the companion-facing equator by its value at the pole. A spherical profile gives about one. A decreasing ratio indicates a weaker equatorial gradient relative to the pole.</dd>
+</dl>
+</section>
+<section id="holes">
+<h2>Black hole masses</h2>
+<p>In a mixed binary use <code>BH_</code>. For two holes use <code>BH1_</code> and <code>BH2_</code>. Compare <code>BH_irreducible_mass_current</code>, obtained from the horizon area A as √(A / 16π), with the target <code>BH_irreducible_mass</code>.</p>
+<p><code>BH_Christodoulou_mass_current</code> includes spin. For measured irreducible mass M<sub>irr</sub> and spin magnitude |S|, its square is M<sub>irr</sub>² + |S|² / (4 M<sub>irr</sub>²). The two masses coincide at zero spin. The <a href="sbh.html#results">analytic single-hole example</a> prints a smaller set of properties without these paired current fields.</p>
+</section>
+<section id="spin">
+<h2>Spin and orbital motion</h2>
+<p>Read each component separately. The z direction illustrates the distinction between the input rotation, the desired spin and the measured spin.</p>
+<dl>
+<dt><code>NS1_Omega_z</code> and <code>NSNS_angular_velocity</code></dt>
+<dd>The first controls stellar rotation. The second sets orbital motion. A zero stellar rotation parameter alone does not guarantee zero measured spin.</dd>
+<dt><code>NS1_spin_z</code> and <code>NS1_Jz_ADM</code></dt>
+<dd>The default NSNS <a href="../../Src/Main/Modules/Physics/Observe/obs_calculate.c">spin observer</a> uses S = J − R × P. It removes the orbital contribution using the measured center R and linear momentum P of the star.</dd>
+<dt><code>NS1_chi_z</code> and <code>NS1_chi_z_current</code></dt>
+<dd>The first is the dimensionless target when <a href="parameters.html#NS_spin_update_weight">spin tuning</a> is active. The second measures S<sub>z</sub> / M². In the worked example, 0.02182077 / 1.579477² gives 0.008747. For a zero target, track the absolute difference to avoid dividing by zero.</dd>
+</dl>
+<p>In NSNS and BHNS, the stellar spin uses the isolated TOV mass when available and positive, falling back to the object ADM mass. <a href="../../Src/Projects/Single_NS_Initial_Data/sns_analyze.c">SNS</a> uses the system ADM mass. Binary black holes use their current Christodoulou masses.</p>
+</section>
+<section id="system">
+<h2>Binary properties</h2>
+<p>The system prefix identifies measurements for the whole grid. For example, <code>NSNS_ADM_mass</code> is 2.991651 in the first record. Adding the two object ADM integrals misses contributions outside the stars. <code>NSNS_Komar_mass</code> is 0.568426 using the default outer surface measurement.</p>
+<table>
+<caption>Masses used for each binary’s mass ratio and binding energy</caption>
+<thead><tr><th scope="col">Project</th><th scope="col">Component masses</th><th scope="col">Reported mass ratio</th></tr></thead>
+<tbody>
+<tr><td><a href="../../Src/Projects/NS_NS_Binary_Initial_Data/nsns_analyze.c">NSNS</a></td><td>Two isolated TOV masses</td><td>Larger divided by smaller</td></tr>
+<tr><td><a href="../../Src/Projects/BH_NS_Binary_Initial_Data/bhns_analyze.c">BHNS</a></td><td>Current Christodoulou mass and isolated TOV mass</td><td>Hole divided by star</td></tr>
+<tr><td><a href="../../Src/Projects/BH_BH_Binary_Initial_Data/bhbh_analyze.c">BHBH</a></td><td>Two current Christodoulou masses</td><td>BH1 divided by BH2</td></tr>
+</tbody></table>
+<dl>
+<dt><code>NSNS_mass_ratio</code></dt>
+<dd>1.583432 / 1.579477 ≈ 1.002504. Equal baryonic targets can give unequal measured masses during iteration.</dd>
+<dt><code>NSNS_binding_energy</code></dt>
+<dd>System ADM mass minus the two component masses in the table. Here 2.991651 − (1.579477 + 1.583432) ≈ -0.171258. This early value changes as both masses settle.</dd>
+<dt><code>NSNS_Virial_error</code></dt>
+<dd>|1 − M<sub>ADM</sub> / M<sub>Komar</sub>| using the two system masses. The first record gives 4.263041 using unrounded inputs. This is a dimensionless discrepancy. A small Komar denominator can amplify it, so inspect both masses too.</dd>
+<dt><code>NSNS_Px_ADM</code> and <code>NSNS_Jz_ADM</code></dt>
+<dd>Components of net linear and angular momentum. Inspect all three axes and keep the <a href="parameters.html#NSNS_observe_ADM_P">measurement methods</a> fixed across comparisons. A small net momentum can coexist with large mass errors.</dd>
+</dl>
+</section>
+<section id="norms">
+<h2>Constraints and residuals</h2>
+<p>Set <code>txt_output_0d = ham,mom,eq_residual</code> to record these fields. In the worked example, <code>ham1</code> is the Hamiltonian constraint and <code>mom1_U0</code>, <code>mom1_U1</code> and <code>mom1_U2</code> are the three momentum constraints. Names ending in <code>_eq_residual</code> measure individual field equations. For example, <code>psi_eq_residual</code> belongs to the conformal factor equation.</p>
+<p>The <a href="../../Src/Main/Modules/Prints/pr_for_fields.c">0D writer</a> computes the following <a href="../../Src/Main/Modules/Maths/General/general.c">norms</a> for each field on each patch. Each included grid point has equal weight.</p>
+<table>
+<thead><tr><th scope="col">Suffix</th><th scope="col">Calculation for N points</th><th scope="col">Use</th></tr></thead>
+<tbody>
+<tr><td><code>|Linf</code></td><td>max |f|</td><td>Find the largest pointwise error on the patch.</td></tr>
+<tr><td><code>|L1</code></td><td>Σ |f| / N</td><td>Track the mean absolute value.</td></tr>
+<tr><td><code>|L2</code></td><td>√(Σ f² / N)</td><td>Track the root mean square. Large excursions weigh more heavily here than in L1.</td></tr>
+</tbody></table>
+<p>Use <code>patch</code> with a single file to follow the Hamiltonian maximum, Hamiltonian RMS and ψ equation maximum through time. The script finds each field by name so a velocity potential column on stellar patches can shift the other columns safely.</p>
+<pre id="patch-history">diag="$stage/Diagnostics_00"
+python3 Scripts/Postprocessing/diagnostics.py patch "$diag/left_central_box_left_X0Y0Z0_0d.txt"</pre>
+<p>The first row gives iteration 0, Hamiltonian maximum 0.000873, Hamiltonian RMS 0.000469 and ψ equation maximum 0.000292. The <a href="bns-worked.html#patches">comparison across all 36 patches</a> finds a Hamiltonian maximum of 2.31167 elsewhere. Taking the largest patch maximum gives the largest sampled value across the grid. Averaging patch RMS values does not give a volume-weighted norm.</p>
+<p>Use <code>peaks</code> on the directory to find the largest Hamiltonian and ψ equation maxima independently for each iteration. Redirect the table to a file for plotting.</p>
+<pre>python3 Scripts/Postprocessing/diagnostics.py peaks "$diag" &gt; "$stage/peaks.txt"
+head "$stage/peaks.txt"</pre>
+<p>Each row lists the iteration, patch count, Hamiltonian maximum and patch name, then the ψ maximum and patch name. Tied names are comma-separated. The script checks that each iteration appears in every available patch file. If an iteration is incomplete, wait for the writer to finish and check the files before using the results.</p>
+</section>
+<section id="checks">
+<h2>Assess a run</h2>
+<ol>
+<li><strong>Check the inputs in the output.</strong> Confirm the masses, separation, equation of state and resolution against the saved parameter file. Check the log for an unexpected restart.</li>
+<li><strong>Follow a fixed grid first.</strong> Compare mass and spin errors, constraint norms and equation residuals over successive records. Mark changes to surface fitting or orbital controls. If a maximum rises while the RMS falls, identify the patch and inspect the field there.</li>
+<li><strong>Separate the stopping tests.</strong> The <a href="parameters.html#solve_residual">Newton tolerance</a> controls corrections within a field solve. A step cap can end it early. The momentum tolerance governs center updates. Neither guarantees a converged binary.</li>
+<li><strong>Compare resolutions.</strong> Check whether the observables settle within each stage before comparing endpoints. Keep the field, norm, region and observer consistent. Record changes in physical quantities as well as residuals, and judge them against the accuracy needed for your application.</li>
+</ol>
+<p>One sample can expose a discrepancy. Establishing a trend requires a history, and assessing resolution dependence requires more than one grid.</p>
+</section>
+</main>
+</body>
+</html>

@@ -21,8 +21,12 @@
 <a href="sns.html">Single neutron star</a>
 <a href="bhbh.html">Binary black holes</a>
 <a href="nsns.html">Binary neutron stars</a>
+<a href="bns-worked.html">Worked binary example</a>
 <a href="bhns.html">Black hole and neutron star</a>
 <strong>Reference</strong>
+<a href="physics.html">Physics</a>
+<a href="methods.html">Numerical methods</a>
+<a href="diagnostics.html">Diagnostics</a>
 <a href="parameters.html">Parameter reference</a>
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
@@ -40,7 +44,7 @@
 <main id="main">
 <header><small>Tutorial 2 of 6</small>
 <h1>Single black hole</h1></header>
-<p>Use an isolated, nonspinning black hole to check excision and constraint diagnostics against a known mass.</p>
+<p>The <a href="#run">short run</a> evaluates a nonspinning black hole of mass 3 M☉ with the elliptic solve disabled.</p>
 <section id="input">
 <h2>Read the input</h2>
 <p>These blocks follow the <a href="../../Src/Projects/Single_BH_Initial_Data/SBH_ParFiles/IS_spin0_mass3.par">full SBH parameter file</a> in order, omitting comments and inactive stages. The <a href="#run">short check</a> takes only the first value of each schedule. To reconstruct the full run, copy the parameter blocks in order, stopping before “Run a short check”.</p>
@@ -55,7 +59,7 @@ SYS_initialize_fields = XCTS</pre>
 BH_start_off = IsoSchild
 BH_surface_type = perfect_s2
 BH_surface_Ylm_max_l = 15</pre>
-<p>The irreducible mass measures the horizon area A through Mᵢᵣᵣ = √(A/16π). For this nonrotating solution the mass is 3. <code>IsoSchild</code> selects the same seed for the object. <code>perfect_s2</code> fixes a sphere. The harmonic cutoff of 15 limits the angular representation and does not introduce a deformation.</p>
+<p>Set the <a href="physics.html#geometry">irreducible mass</a> to 3 M☉. <code>IsoSchild</code> selects the same seed for the object. <code>perfect_s2</code> fixes a sphere. The harmonic cutoff of 15 limits the angular representation and does not introduce a deformation.</p>
 <h3>Evaluate the constraints</h3>
 <pre class="input">adm_constraints_method = from_scratch,from_identities
 adm_B1I_form = zero
@@ -108,7 +112,7 @@ solve_Method = DDM_Schur_Complement</pre>
 Interpolation_Method = Spectral
 Fourier_Transformation_Method = RFT
 dF/du_for_Newton_Method = Spectral</pre>
-<p>Spectral differentiation uses the polynomial expansion on each patch. Spectral interpolation evaluates that expansion at new points, for example after a grid change. <code>RFT</code> selects the regular Fourier transform for expansion coefficients. The last line selects spectral differentiation for the Newton Jacobian, the derivative of equation residuals with respect to field values.</p>
+<p>Use <a href="methods.html#grid">spectral differentiation and interpolation</a> with <code>RFT</code> for the expansion coefficients and a spectral Newton Jacobian.</p>
 <h3>Select the diagnostics</h3>
 <pre class="input">txt_output_0d = ham,mom
 silo_output_3d = ham.+,mom.+,Ricci,^dpsi_D,psi</pre>
@@ -116,27 +120,32 @@ silo_output_3d = ham.+,mom.+,Ricci,^dpsi_D,psi</pre>
 </section>
 <section id="run">
 <h2>Run a short check</h2>
-<p>From the repository root, use this command to copy just the first value of each schedule into a temporary input. The original file stays intact. The two substitutions remove repetition counts and later stages in this specific example.</p>
-<pre>run=$(mktemp -d)
+<p>The <a href="inputs/sbh.par">one-iteration input</a> uses the first value of each schedule. Run from the <a href="setup.html#location">repository root</a>.</p>
+<pre>run=$(mktemp -d "$HOME/elliptica-XXXXXX")
 echo "$run"
-src=Src/Projects/Single_BH_Initial_Data/SBH_ParFiles
-input="$src/IS_spin0_mass3.par"
-sed -E -e 's/\(x[0-9]+\).*//' -e 's/-&gt;.*//' "$input" &gt; "$run/sbh.par"
-OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 ./Exe/elliptica "$run/sbh.par" &gt; "$run/sbh.log" 2&gt;&amp;1
+cp Doc/HTML/inputs/sbh.par "$run/sbh.par"
+export OMP_NUM_THREADS=2
+export OPENBLAS_NUM_THREADS=1
+./Exe/elliptica "$run/sbh.par" &gt; "$run/sbh.log" 2&gt;&amp;1
 tail "$run/sbh.log"</pre>
 </section>
 <section id="results">
 <h2>Inspect the analytic solution</h2>
-<pre>grep -E 'irreducible_mass|Christodoulou_mass|adm_mass' "$run/sbh_00"/*/SBH_properties.txt</pre>
+<pre>grep mass "$run/sbh_00"/*/SBH_properties.txt</pre>
 <p>The first grid has 10 points in each direction with a per-subdomain cap of 5. The irreducible and Christodoulou masses should both be 3. The measured ADM mass was about 2.99938 in the setup run.</p>
 <aside>To study numerical error, compare the ADM mass and <code>ham</code> and <code>mom</code> norms across the original grid sequence. Check both <code>n_a</code> and <code>grid_SplitCS_max_n_a</code> and their b and c counterparts. The caps also change between stages.</aside>
+<p>See <a href="diagnostics.html#holes">mass definitions</a> and <a href="diagnostics.html#files">where to find the iteration history</a>.</p>
 </section>
 <section id="change">
 <h2>Change the model</h2>
-<p>For a longer run, copy the full input to a fresh path. Edit the copy before launching it. Keep the same shell open so <code>$input</code> still refers to the original file.</p>
-<pre>cp "$input" "$run/sbh_full.par"</pre>
+<details><summary>Prepare and run the full calculation</summary>
+<p>Copy the full input to a fresh path before changing the model.</p>
+<pre>src=Src/Projects/Single_BH_Initial_Data/SBH_ParFiles
+input="$src/IS_spin0_mass3.par"
+cp "$input" "$run/sbh_full.par"</pre>
 <p>Review the <a href="parameters.html#schedule">active schedules</a> and <a href="help.html#help">memory requirements</a> first. Use a persistent directory for research runs.</p>
 <pre>./Exe/elliptica "$run/sbh_full.par"</pre>
+</details>
 </section>
 <footer><a href="tov.html">← Spherical neutron star</a><a href="sns.html">Single neutron star →</a></footer>
 </main>
