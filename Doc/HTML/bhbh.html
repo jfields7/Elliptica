@@ -16,17 +16,26 @@
 <a href="setup.html">Build and run</a>
 <a href="umfpack.html">Install UMFPACK</a>
 <strong>Initial data</strong>
-<a href="tov.html">Spherical neutron star</a>
-<a href="sbh.html">Single black hole</a>
-<a href="sns.html">Single neutron star</a>
-<a aria-current="page" href="bhbh.html">Binary black holes</a>
-<a href="nsns.html">Binary neutron stars</a>
-<a href="bns-worked.html">Worked binary example</a>
-<a href="bhns.html">Black hole and neutron star</a>
+<ul class="systems">
+<li><a href="single-neutron-star.html">Single neutron star</a>
+  <ul>
+    <li><a href="tov.html">Spherical models (TOV)</a></li>
+    <li><a href="mass-calibration.html">Mass calibration</a></li>
+    <li><a href="sns.html">3D model (SNS)</a></li>
+  </ul></li>
+<li><a href="sbh.html">Single black hole</a></li>
+<li><a aria-current="page" href="bhbh.html">Binary black holes</a></li>
+<li><a href="nsns.html">Binary neutron stars</a>
+  <ul>
+    <li><a href="bns-worked.html">Worked binary example</a></li>
+  </ul></li>
+<li><a href="bhns.html">Black hole and neutron star</a></li>
+</ul>
 <strong>Reference</strong>
 <a href="physics.html">Physics</a>
 <a href="methods.html">Numerical methods</a>
 <a href="diagnostics.html">Diagnostics</a>
+<a href="evaluation.html">Evaluating calculations</a>
 <a href="parameters.html">Parameter reference</a>
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
@@ -44,7 +53,7 @@
 <a href="#change">Change the model</a>
 </nav>
 <main id="main">
-<header><small>Tutorial 4 of 6</small>
+<header><small>Tutorial 3 of 5</small>
 <h1>Binary black holes</h1></header>
 <p>The <a href="#run">short run</a> uses two black holes with target irreducible masses of 7 M☉ at coordinate separation 55.</p>
 <section id="input">
@@ -55,18 +64,15 @@
 BHBH_separation = 55.
 BHBH_angular_velocity = auto
 BHBH_start_off = parameter_file</pre>
-<p><code>Project</code> selects the two-black-hole solver. The system prefix groups settings shared by both objects. Separation is the coordinate distance between centers in code units. <code>auto</code> estimates the initial orbital angular velocity from the model. <code>parameter_file</code> requests initialization from these settings. Use a fresh directory to avoid picking up an earlier checkpoint.</p>
-<h3>Measure the total momenta</h3>
+<p><code>Project</code> selects the two-black-hole solver. <code>auto</code> estimates the initial orbital angular velocity from the model. Use a fresh directory for initialization from <code>parameter_file</code>.</p>
+<h3>Measure momenta and adjust the rotation center</h3>
 <pre class="input">BHBH_observe_ADM_P = S_obj1+S_obj2,default
-BHBH_observe_ADM_J = S_obj1+S_obj2,default</pre>
-<p><code>S_obj1+S_obj2,default</code> sums the two surface contributions to ADM linear and angular momentum. The <a href="parameters.html#binary">control settings</a> determine which quantities are adjusted.</p>
-<h3>Reduce net linear momentum</h3>
-<pre class="input">BHBH_P_ADM_control_method = adjust(x_CM,y_CM)
+BHBH_observe_ADM_J = S_obj1+S_obj2,default
+BHBH_P_ADM_control_method = adjust(x_CM,y_CM)
 BHBH_P_ADM_control_update_weight = 0.(x10)-&gt;0.2
 BHBH_P_ADM_control_tolerance = 1E-8
 BHBH_P_ADM_control_threshold = 10</pre>
-<p><code>adjust(x_CM,y_CM)</code> moves the rotation center in the orbital plane. The x offset corrects y momentum and the y offset corrects x momentum. The weight stays zero for ten outer iterations, then takes 20% of each proposed correction. The final value persists through the remaining grid stages.</p>
-<p>Momentum control applies only for errors between 1E-8 and 10. These bounds do not terminate the solve.</p>
+<p>The two horizons contribute to the measured momenta. After ten iterations the solver can adjust the rotation center in both directions to reduce net linear momentum. See <a href="parameters.html#NSNS_P_ADM_control_method">momentum control settings</a>.</p>
 <h2 id="hole">Set the black hole targets</h2>
 <h3>Specify mass and spin</h3>
 <pre class="input">BH1_irreducible_mass = 7.0
@@ -112,30 +118,23 @@ BH2_spin_update_weight = 0.(x10)-&gt;0.2(x390)-&gt;0.0
 BH2_spin_tolerance = 1E-3</pre>
 <p>The two horizons stop changing at the same iteration. Compare both current masses and spin components with their targets before the weights drop to zero.</p>
 <h2 id="geometry">Initialize the geometry</h2>
-<h3>Seed the fields</h3>
 <pre class="input">SYS_initialize = IsoSchild+IsoSchild
-SYS_initialize_fields = XCTS</pre>
-<p>Combine the two isotropic black hole seeds. <code>XCTS</code> selects the extended conformal thin sandwich variables for the elliptic solve.</p>
-<h3>Prescribe the free data</h3>
-<pre class="input">Free_data_conformal_metric = flat
+SYS_initialize_fields = XCTS
+Free_data_conformal_metric = flat
 Free_data_conformal_Christoffel_symbol = flat
 Free_data_conformal_Ricci = flat
-Free_data_trK = zero</pre>
-<p>Use <code>flat</code> for all three conformal geometry settings and <code>zero</code> for <code>Free_data_trK</code>. See <a href="physics.html#geometry">XCTS free data</a>.</p>
-<h3>Build the constraints and sources</h3>
-<pre class="input">ADM_constraints_method = from_scratch
+Free_data_trK = zero
+ADM_constraints_method = from_scratch
 ADM_B1I_form = inspiral
 ADM_compute_adm_Kuu_method = use_AIJ</pre>
-<p><code>from_scratch</code> computes the Hamiltonian and momentum constraints directly from the spatial data. <code>B1I_form</code> selects an inspiral background shift for the orbit. <code>use_AIJ</code> constructs the extrinsic curvature with raised indices from its trace-free part and trace.</p>
-<h3>Save restart data</h3>
-<pre class="input">checkpoint_every = 0h</pre>
-<p><code>0h</code> sets the minimum time between writes to zero. Elliptica writes at every checkpoint opportunity. Use <code>never</code> to disable writes. A fresh directory avoids accidentally resuming an earlier run.</p>
-<h3>Compute derivatives and interpolate</h3>
-<pre class="input">Derivative_Method = Spectral
+<p>Combine two isotropic Schwarzschild holes with an inspiral shift. This vacuum model has no matter sources. Use flat <a href="physics.html#geometry">XCTS free data</a> and evaluate the <a href="parameters.html#ADM_constraints_method">constraints</a> directly.</p>
+<h3>Checkpoints and spectral methods</h3>
+<pre class="input">checkpoint_every = 0h
+Derivative_Method = Spectral
 Interpolation_Method = Spectral
 Fourier_Transformation_Method = RFT
 dF/du_for_Newton_Method = Spectral</pre>
-<p>Use <a href="methods.html#grid">spectral differentiation and interpolation</a> with <code>RFT</code> for the expansion coefficients and a spectral Newton Jacobian.</p>
+<p>Write a <a href="help.html#restart">checkpoint</a> at every opportunity. See <a href="methods.html#grid">spectral methods</a>.</p>
 <h2 id="mesh">Choose the grid and schedule</h2>
 <h3>Place the objects</h3>
 <pre class="input">grid_kind = SplitCubedSpherical(BH+BH)
@@ -145,16 +144,15 @@ grid_BH1_central_box_length = auto
 grid_BH2_central_box_length = auto
 grid_outermost_radius = 1E5
 grid_verbose = no</pre>
-<p><code>SplitCubedSpherical</code> surrounds the objects with patches whose faces follow spherical surfaces. BH1 goes on the left and BH2 on the right. Both interiors are excised. Each automatic central box length is 0.2 times that object’s minimum radius. The outer boundary lies at coordinate radius 100,000. <code>grid_verbose = no</code> suppresses extra grid messages.</p>
-<h3>Count points and iterations</h3>
+<p>BH1 goes on the left and BH2 on the right. Both interiors are excised. Each automatic central box length is 0.2 times that object’s minimum radius. The outer boundary lies at coordinate radius 100,000. <code>grid_verbose = no</code> suppresses extra grid messages.</p>
+<h3>Points and <a href="parameters.html#schedule">iteration counts</a></h3>
 <pre class="input">n_a = 8(x200) -&gt;10(x100)-&gt;12(x50)-&gt;14(x50)-&gt;16(x50)
 n_b = 8(x200) -&gt;10(x100)-&gt;12(x50)-&gt;14(x50)-&gt;16(x50)
 n_c = 12(x200)-&gt;14(x100)-&gt;16(x50)-&gt;18(x50)-&gt;20(x50)
 grid_SplitCS_max_n_a = 400
 grid_SplitCS_max_n_b = 400
 grid_SplitCS_max_n_c = 400</pre>
-<p>The a and b directions span a cubed-sphere face. The c direction runs radially. <code>(xN)</code> repeats a value for N outer iterations. The full file spends 200 iterations at 8 × 8 × 12, then 100 at 10 × 10 × 14 and 50 at each of three finer resolutions. The total is 450. The last 50 hold the horizon corrections fixed.</p>
-<p>The requested resolutions stay below the <a href="methods.html#grid">subdomain limits</a>, so no additional splits occur.</p>
+<p>The full file spends 200 iterations at 8 × 8 × 12, then 100 at 10 × 10 × 14 and 50 at each of three finer resolutions. The total is 450. The last 50 hold the horizon corrections fixed.</p>
 <h2 id="equations">Solve and check the fields</h2>
 <h3>Match each equation to a region</h3>
 <pre class="input">Eq_type = Elliptic
@@ -164,33 +162,27 @@ Eq_alphaPsi = XCTS_curve_excision_Type2_DDM, .*
 Eq_B0_U0 = XCTS_flat_excision_Type1_DDM , .*
 Eq_B0_U1 = XCTS_flat_excision_Type1_DDM , .*
 Eq_B0_U2 = XCTS_flat_excision_Type1_DDM , .*</pre>
-<p><code>Elliptic</code> selects the spatial equation solver. With <code>Eq_elliptic_test = no</code>, it skips extra analysis after each sweep and still computes final residuals. In each field assignment, the text before the comma selects a registered equation and boundary condition. The text after it selects the region. With two vacuum black holes there is no fluid potential.</p>
-<p>Apply the five <a href="physics.html#geometry">gravitational equations</a> to all patches with <code>.*</code>. The type numbers select implementations in the <a href="../../Src/Main/Modules/Physics/Equation/eq_main.c">equation registry</a>.</p>
-<h3>Mix the new fields with the previous solution</h3>
+<p>All five equations apply to every exterior patch. The vacuum system has no fluid potential. See <a href="parameters.html#identifiers">equation identifiers and regions</a>.</p>
+<h3>Field updates and stopping tests</h3>
 <pre class="input">Eq_update_method = relaxed_scheme
 Eq_update_weight_psi = 0.2
 Eq_update_weight_alphaPsi = 0.2
 Eq_update_weight_B0_U0 = 0.2
 Eq_update_weight_B0_U1 = 0.2
-Eq_update_weight_B0_U2 = 0.2</pre>
-<p>Each field accepts 20% of the proposed change after a sweep. Use the corresponding <code>Eq_update_weight_*</code> to adjust <a href="methods.html#iterations">relaxation</a> independently.</p>
-<h3>Distinguish a sweep from a Newton step</h3>
-<pre class="input">solve_Order = psi,alphaPsi,B0_U0,B0_U1,B0_U2
+Eq_update_weight_B0_U2 = 0.2
+solve_Order = psi,alphaPsi,B0_U0,B0_U1,B0_U2
 solve_Newton_Update_Weight = 1.
 solve_residual = 1E-10
 solve_residual_factor = 1E-5
 solve_Max_Iteration = 1
 solve_Max_Newton_Step = 1</pre>
-<p>Each outer iteration runs one sweep in <code>solve_Order</code>, with at most one full Newton correction per field.</p>
-<p>The step cap can end the solve above both <a href="methods.html#convergence">residual tolerances</a> (absolute 1E-10, relative 1E-5).</p>
-<h3>Solve the linear systems</h3>
+<p>One <a href="methods.html#iterations">sweep</a> allows <a href="methods.html#convergence">one Newton step</a> per field.</p>
+<h3>Linear solver and output</h3>
 <pre class="input">solve_Method = DDM_Schur_Complement
 solve_UMFPACK_refinement_step = 0
-solve_UMFPACK_size = 1</pre>
-<p>The <a href="methods.html#linear">Schur complement solve</a> uses the default patch solver. UMFPACK uses long indices with iterative refinement disabled.</p>
-<h3>Read the convergence history</h3>
-<pre class="input">txt_output_0d = ham,mom,eq_residual</pre>
-<p>This selection writes constraint and equation residuals to <code>Diagnostics_00/*_0d.txt</code>. See <a href="diagnostics.html#norms">patch norms</a>.</p>
+solve_UMFPACK_size = 1
+txt_output_0d = ham,mom,eq_residual</pre>
+<p><a href="methods.html#linear">Schur solver settings</a> · <a href="diagnostics.html#norms">Saved patch norms</a></p>
 </section>
 <section id="run">
 <h2>Run a short check</h2>
@@ -210,20 +202,19 @@ grep chi_z "$run/bhbh_00"/*/BHBH_properties.txt
 grep separation "$run/bhbh_00"/*/BHBH_properties.txt</pre>
 <p>Compare each target with the corresponding <code>_current</code> value. The short run keeps the initial zero weights for horizon radius and spin. The measured masses and spins can differ substantially from their targets.</p>
 <aside>For an unequal-mass experiment, change <code>BH2_irreducible_mass</code> in the full input. The original schedule enables radius and spin tuning after ten iterations. Follow both horizons and check the constraint norms as the resolution increases. See <a href="parameters.html#binary">orbital and horizon controls</a>.</aside>
-<p>See <a href="diagnostics.html#holes">mass definitions</a> and <a href="diagnostics.html#files">where to find the iteration history</a>.</p>
+<p>See <a href="diagnostics.html#holes">mass fields</a> and <a href="diagnostics.html#files">history files</a>.</p>
 </section>
 <section id="change">
 <h2>Change the model</h2>
 <details><summary>Prepare and run the full calculation</summary>
-<p>Copy the full input to a fresh path before changing the model.</p>
+<p>Use a fresh directory. Check <a href="help.html#help">memory requirements</a> first.</p>
 <pre>src=Src/Projects/BH_BH_Binary_Initial_Data/BHBH_ParFiles
 input="$src/BH1_m7_X0.0_flat--BH2_m7_X0.0_flat_d55_optim_nab8.par"
 cp "$input" "$run/bhbh_full.par"</pre>
-<p>Review the <a href="parameters.html#schedule">active schedules</a> and <a href="help.html#help">memory requirements</a> first. Use a persistent directory for research runs.</p>
 <pre>./Exe/elliptica "$run/bhbh_full.par"</pre>
 </details>
 </section>
-<footer><a href="sns.html">← Single neutron star</a><a href="nsns.html">Binary neutron stars →</a></footer>
+<footer><a href="sbh.html">← Single black hole</a><a href="nsns.html">Binary neutron stars →</a></footer>
 </main>
 </body>
 </html>

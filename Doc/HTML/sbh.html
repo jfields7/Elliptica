@@ -16,17 +16,26 @@
 <a href="setup.html">Build and run</a>
 <a href="umfpack.html">Install UMFPACK</a>
 <strong>Initial data</strong>
-<a href="tov.html">Spherical neutron star</a>
-<a aria-current="page" href="sbh.html">Single black hole</a>
-<a href="sns.html">Single neutron star</a>
-<a href="bhbh.html">Binary black holes</a>
-<a href="nsns.html">Binary neutron stars</a>
-<a href="bns-worked.html">Worked binary example</a>
-<a href="bhns.html">Black hole and neutron star</a>
+<ul class="systems">
+<li><a href="single-neutron-star.html">Single neutron star</a>
+  <ul>
+    <li><a href="tov.html">Spherical models (TOV)</a></li>
+    <li><a href="mass-calibration.html">Mass calibration</a></li>
+    <li><a href="sns.html">3D model (SNS)</a></li>
+  </ul></li>
+<li><a aria-current="page" href="sbh.html">Single black hole</a></li>
+<li><a href="bhbh.html">Binary black holes</a></li>
+<li><a href="nsns.html">Binary neutron stars</a>
+  <ul>
+    <li><a href="bns-worked.html">Worked binary example</a></li>
+  </ul></li>
+<li><a href="bhns.html">Black hole and neutron star</a></li>
+</ul>
 <strong>Reference</strong>
 <a href="physics.html">Physics</a>
 <a href="methods.html">Numerical methods</a>
 <a href="diagnostics.html">Diagnostics</a>
+<a href="evaluation.html">Evaluating calculations</a>
 <a href="parameters.html">Parameter reference</a>
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
@@ -42,7 +51,7 @@
 <a href="#change">Change the model</a>
 </nav>
 <main id="main">
-<header><small>Tutorial 2 of 6</small>
+<header><small>Tutorial 2 of 5</small>
 <h1>Single black hole</h1></header>
 <p>The <a href="#run">short run</a> evaluates a nonspinning black hole of mass 3 M☉ with the elliptic solve disabled.</p>
 <section id="input">
@@ -90,6 +99,7 @@ grid_outermost_radius = 1E5
 grid_verbose = no</pre>
 <p>The split cubed-spherical grid centers the hole and omits the interior. In <a href="../../Src/Projects/Single_BH_Initial_Data/sbh_initialize.c">this initialization path</a> the central box length is 1 and the surrounding box length is 20. The separate ratio is used by other grid construction paths. The outer radius is 100,000 in code units. <code>no</code> suppresses verbose grid messages.</p>
 <h3>Follow the six grid stages</h3>
+<p>See the <a href="evaluation.html#hole">measured errors at each grid stage</a> for this schedule.</p>
 <pre class="input">grid_SplitCS_max_n_a = 5-&gt;10-&gt;15-&gt;20-&gt;25-&gt;30
 grid_SplitCS_max_n_b = 5-&gt;10-&gt;15-&gt;20-&gt;25-&gt;30
 grid_SplitCS_max_n_c = 5-&gt;10-&gt;15-&gt;20-&gt;25-&gt;30
@@ -147,7 +157,7 @@ cp "$input" "$run/sbh_full.par"</pre>
 <pre>./Exe/elliptica "$run/sbh_full.par"</pre>
 </details>
 </section>
-<footer><a href="tov.html">← Spherical neutron star</a><a href="sns.html">Single neutron star →</a></footer>
+<footer><a href="sns.html">← 3D neutron star</a><a href="bhbh.html">Binary black holes →</a></footer>
 </main>
 </body>
 </html>

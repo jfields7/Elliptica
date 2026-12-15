@@ -16,17 +16,26 @@
 <a href="setup.html">Build and run</a>
 <a href="umfpack.html">Install UMFPACK</a>
 <strong>Initial data</strong>
-<a href="tov.html">Spherical neutron star</a>
-<a href="sbh.html">Single black hole</a>
-<a href="sns.html">Single neutron star</a>
-<a href="bhbh.html">Binary black holes</a>
-<a href="nsns.html">Binary neutron stars</a>
-<a href="bns-worked.html">Worked binary example</a>
-<a href="bhns.html">Black hole and neutron star</a>
+<ul class="systems">
+<li><a href="single-neutron-star.html">Single neutron star</a>
+  <ul>
+    <li><a href="tov.html">Spherical models (TOV)</a></li>
+    <li><a href="mass-calibration.html">Mass calibration</a></li>
+    <li><a href="sns.html">3D model (SNS)</a></li>
+  </ul></li>
+<li><a href="sbh.html">Single black hole</a></li>
+<li><a href="bhbh.html">Binary black holes</a></li>
+<li><a href="nsns.html">Binary neutron stars</a>
+  <ul>
+    <li><a href="bns-worked.html">Worked binary example</a></li>
+  </ul></li>
+<li><a href="bhns.html">Black hole and neutron star</a></li>
+</ul>
 <strong>Reference</strong>
 <a href="physics.html">Physics</a>
 <a href="methods.html">Numerical methods</a>
 <a href="diagnostics.html">Diagnostics</a>
+<a href="evaluation.html">Evaluating calculations</a>
 <a href="parameters.html">Parameter reference</a>
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
@@ -41,24 +50,24 @@
 <header><small>User guide</small>
 <h1>Elliptica tutorials</h1></header>
 <p>Elliptica constructs relativistic initial data for neutron stars, black holes and binaries. Each tutorial pairs an annotated parameter file with a short calculation and diagnostic checks.</p>
-<p><a href="setup.html">Build instructions</a> · <a href="setup.html#run">TOV verification run</a> · <a href="bns-worked.html">Worked binary example</a></p>
+<p><a href="setup.html">Build instructions</a> · <a href="setup.html#run">TOV verification run</a></p>
 <h2 id="systems">Choose a system</h2>
 <ol class="lessons">
-<li><a href="tov.html"><b>Spherical neutron star</b><span>Solve the TOV equations, inspect radial profiles and calculate a mass–radius curve.</span></a></li>
+<li><a href="single-neutron-star.html"><b>Single neutron star</b><span>Choose a spherical or three-dimensional stellar model.</span></a>
+<div><a href="tov.html">Spherical models (TOV)</a> · <a href="mass-calibration.html">Mass calibration</a> · <a href="sns.html">3D model (SNS)</a></div></li>
 <li><a href="sbh.html"><b>Single black hole</b><span>Check an analytic solution and see how excision changes the grid.</span></a></li>
-<li><a href="sns.html"><b>Single neutron star</b><span>Build a 3D model from a TOV seed and read the constraint diagnostics.</span></a></li>
 <li><a href="bhbh.html"><b>Binary black holes</b><span>Set two horizon masses and spins, then follow the corrections.</span></a></li>
-<li><a href="nsns.html"><b>Binary neutron stars</b><span>Configure both stellar models and the orbital separation.</span></a></li>
+<li><a href="nsns.html"><b>Binary neutron stars</b><span>Configure both stellar models and the orbital separation.</span></a>
+<div><a href="bns-worked.html">Worked binary example on five grids</a></div></li>
 <li><a href="bhns.html"><b>Black hole and neutron star</b><span>Combine an excision boundary with a stellar surface.</span></a></li>
 </ol>
 <h2 id="tasks">Common tasks</h2>
 <p>For background, see <a href="physics.html">Physics</a> for model and mass conventions and <a href="methods.html">Numerical methods</a> for discretization and solver behavior.</p>
 <ul>
 <li><a href="parameters.html#first">Write a parameter file</a> or <a href="examples.html">browse all 33 examples</a>.</li>
-<li><a href="bns-worked.html">Check an equal-mass binary</a> from isolated masses through the first constraint diagnostics.</li>
-<li><a href="tov.html#mass">Choose a gravitational mass</a> for a neutron star.</li>
 <li><a href="eos.html#tables">Load an EoS table</a> and check its units.</li>
 <li><a href="parameters.html#schedule">Change resolution</a> or <a href="parameters.html#solver">tune the solver</a>.</li>
+<li><a href="evaluation.html">Evaluate a calculation</a> by comparing iteration drift with changes under refinement.</li>
 <li><a href="diagnostics.html">Read the diagnostic history</a> and compare masses, spins and constraints.</li>
 <li><a href="help.html#restart">Resume a checkpoint</a> or <a href="help.html#help">diagnose a failed run</a>.</li>
 </ul>

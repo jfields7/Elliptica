@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluating calculations · Elliptica</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="mobile"><a href="#contents">Documentation</a><a href="#topics">On this page</a></div>
+<nav id="contents" aria-label="Documentation">
+<a class="brand" href="index.html">Elliptica</a>
+<strong>Getting started</strong>
+<a href="index.html">Tutorials</a>
+<a href="setup.html">Build and run</a>
+<a href="umfpack.html">Install UMFPACK</a>
+<strong>Initial data</strong>
+<ul class="systems">
+<li><a href="single-neutron-star.html">Single neutron star</a>
+  <ul>
+    <li><a href="tov.html">Spherical models (TOV)</a></li>
+    <li><a href="mass-calibration.html">Mass calibration</a></li>
+    <li><a href="sns.html">3D model (SNS)</a></li>
+  </ul></li>
+<li><a href="sbh.html">Single black hole</a></li>
+<li><a href="bhbh.html">Binary black holes</a></li>
+<li><a href="nsns.html">Binary neutron stars</a>
+  <ul>
+    <li><a href="bns-worked.html">Worked binary example</a></li>
+  </ul></li>
+<li><a href="bhns.html">Black hole and neutron star</a></li>
+</ul>
+<strong>Reference</strong>
+<a href="physics.html">Physics</a>
+<a href="methods.html">Numerical methods</a>
+<a href="diagnostics.html">Diagnostics</a>
+<a aria-current="page" href="evaluation.html">Evaluating calculations</a>
+<a href="parameters.html">Parameter reference</a>
+<a href="eos.html">Equation of state</a>
+<a href="examples.html">Example files</a>
+<a href="help.html">Restarts and troubleshooting</a>
+</nav>
+<nav id="topics" aria-label="On this page">
+<strong>On this page</strong>
+<a href="#refinement">Binary refinement</a>
+<a href="#hole">Black hole refinement</a>
+<a href="#analysis">Analyze a run</a>
+<a href="#assessment">Report accuracy</a>
+</nav>
+<main id="main">
+<header><small>Reference</small>
+<h1>Evaluating calculations</h1></header>
+<p>How much of a change between grids comes from ongoing iteration? Compare the variation on each grid with the difference between their final values. The examples use archived diagnostics whose exact executable revisions are unknown.</p>
+<section id="refinement">
+<h2 id="binary">Binary neutron stars across five grids</h2>
+<p>Use the <a href="results/nsns-refinement.csv">290 records from the worked binary</a>. The <a href="bns-worked.html#controls">iteration history</a> shows when the controls activate. Here we compare the system masses and orbital angular velocity Ω at the end of each stage.</p>
+<table>
+<caption>Requested points per direction, continuous iteration indices and system quantities</caption>
+<thead><tr><th scope="col">Points</th><th scope="col">Iterations</th><th scope="col">ADM mass (M☉)</th><th scope="col">Ω (code units)</th><th scope="col">ADM–Komar difference</th></tr></thead>
+<tbody>
+<tr><td>12</td><td>0–79</td><td>2.60043963</td><td>0.0042776142</td><td>1.754%</td></tr>
+<tr><td>14</td><td>80–139</td><td>2.60050990</td><td>0.0042757434</td><td>1.886%</td></tr>
+<tr><td>16</td><td>140–189</td><td>2.60051122</td><td>0.0042757304</td><td>1.870%</td></tr>
+<tr><td>18</td><td>190–239</td><td>2.60051004</td><td>0.0042757210</td><td>1.881%</td></tr>
+<tr><td>20</td><td>240–289</td><td>2.60051335</td><td>0.0042757117</td><td>1.889%</td></tr>
+</tbody></table>
+<p>From 18 to 20 points per direction, the relative changes in ADM mass and Ω are 1.28 × 10⁻⁶ and 2.18 × 10⁻⁶. To assess how much of that change could come from ongoing iteration, compare the range of the last five ADM masses on each grid. At 20 points it is 1.05 × 10⁻⁷ M☉. At 18 points it is 2.94 × 10⁻⁶ M☉, nearly as large as the difference between grids (3.32 × 10⁻⁶ M☉). More iterations at 18 points would help isolate the effect of refinement.</p>
+<figure>
+<a href="results/nsns-endpoints.png"><img src="results/nsns-endpoints.png" alt="The Hamiltonian and ψ equation maxima fall by factors of about 602 and 741. The relative ADM–Komar difference stays near 1.9 percent on the four finer grids."></a>
+<figcaption>Each point uses the final record on that grid. The left panel shows the largest absolute values over all patches on a logarithmic scale. The right panel shows 100 × |1 − M<sub>ADM</sub> / M<sub>Komar</sub>|.</figcaption>
+</figure>
+<aside><strong>System masses.</strong> At iteration 10 the Komar mass is about −3488 M☉. By iteration 79 it reaches 2.5556 M☉ on the same grid. The final ADM and Komar masses are 2.600513 and 2.552299 M☉, a relative difference of 1.889%. For this nonstationary binary, the mass equality theorem for stationary spacetimes does not apply. The percentage alone gives no estimate of the numerical error.</aside>
+</section>
+<section id="hole">
+<h2>Single black hole under refinement</h2>
+<p>The <a href="sbh.html#mesh">nonspinning black hole example</a> evaluates analytic isotropic Schwarzschild data with mass 3 M☉ and <code>SBH_skip_eq_solve = yes</code>. Here each iteration changes the grid. The mass diagnostic is the absolute difference between the measured ADM mass and the specified irreducible mass. Their equality is specific to the isolated nonspinning model.</p>
+<figure>
+<a href="results/sbh.png"><img src="results/sbh.png" alt="The mass difference levels off near 4.5 times ten to the minus five. The maximum Hamiltonian constraint decreases by over two orders of magnitude."></a>
+<figcaption><a href="results/sbh.csv">Black hole history (CSV)</a>. Dotted vertical lines mark changes in the requested grid or observed patch count. Both vertical axes use logarithmic scales.</figcaption>
+</figure>
+<table>
+<caption>Requested points and subdomain cap per direction</caption>
+<thead><tr><th scope="col">Iteration</th><th scope="col">Points / cap</th><th scope="col">Patches</th><th scope="col">|ΔM| (M☉)</th><th scope="col">Max |H|</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>10 / 5</td><td>96</td><td>6.16e−4</td><td>1.343</td></tr>
+<tr><td>1</td><td>15 / 10</td><td>96</td><td>4.88e−5</td><td>0.724</td></tr>
+<tr><td>2</td><td>20 / 15</td><td>96</td><td>4.50e−5</td><td>0.144</td></tr>
+<tr><td>3</td><td>25 / 20</td><td>96</td><td>4.50e−5</td><td>0.0380</td></tr>
+<tr><td>4</td><td>30 / 25</td><td>96</td><td>4.50e−5</td><td>0.00404</td></tr>
+<tr><td>5</td><td>30 / 30</td><td>12</td><td>4.50e−5</td><td>0.00390</td></tr>
+</tbody></table>
+<p><strong>Assessment.</strong> The Hamiltonian maximum decreases by a factor of about 344, but the mass difference remains near 4.5 × 10⁻⁵ M☉ from iteration 2 onward. The last two measurements share the same requested resolution and output directory. Their caps and patch counts differ. Treat them as a comparison of domain decompositions. To investigate the mass plateau, vary the outer boundary at fixed resolution and compare the same mass observer.</p>
+</section>
+<section id="analysis">
+<h2>Analyze a run</h2>
+<p>From the repository root, run <a href="../../Scripts/Postprocessing/evaluate.py">evaluate.py</a> on a single NSNS or SBH run directory containing the resolution folders. Python 3 is sufficient for CSV output. For example, after the <a href="mass-calibration.html#pair">one-iteration calibration check</a>, the following produces one data row.</p>
+<pre>python3 Scripts/Postprocessing/evaluate.py "$run/pair_00" &gt; "$run/history.csv"</pre>
+<p>For the <a href="bns-worked.html#pair">full binary schedule</a>, use <code>$run/pair_full_00</code> and check the iteration numbering before combining grids. The script joins the <a href="diagnostics.html#files">diagnostic histories</a> by recorded iteration, orders the rows numerically and reports the grid label and number of contributing patches. The grid label gives requested counts. Check the parameter snapshot for subdivision caps.</p>
+<p>If the iteration counter starts at zero again on each finer grid, as in <code>test3</code>, use the following command after confirming the grid order in the parameter file.</p>
+<pre>python3 Scripts/Postprocessing/evaluate.py "$run/pair_full_00" --stage-local &gt; "$run/history.csv"</pre>
+<p><code>--stage-local</code> sorts distinct grids by increasing resolution and requires consecutive records beginning at zero on each grid. It saves the original counter as <code>local_iteration</code> and numbers <code>iteration</code> continuously across grids. Omit the flag when the original counter already runs continuously.</p>
+<ul>
+<li>Both projects require <code>ham1</code> and all three <code>mom1_U*</code> components. NSNS also requires <code>psi_eq_residual</code>. The CSV gives the maximum of each field’s <code>Linf</code> over the available patches.</li>
+<li>For NSNS, the CSV includes signed mass errors in percent, both <code>spin_z</code> values, orbital angular velocity, the magnitude of the ADM momentum vector, system masses and their relative difference (<code>Virial_error</code>). Use <a href="diagnostics.html#spin">the properties history</a> to check all three spin components for tilted configurations.</li>
+<li>Duplicate iteration numbers across restarts are ambiguous. Analyze those segments separately. If a patch lacks a record, verify that writing has finished and check the grid schedule. A patch file missing altogether cannot be detected from the remaining files alone.</li>
+</ul>
+<p>For the full SBH example, the final change in subdivision removes patches within the same resolution folder. After verifying this change, allow different patch sets explicitly. The option also permits incomplete coverage, so check the <code>patches</code> column against the expected counts.</p>
+<pre>python3 Scripts/Postprocessing/evaluate.py "$run/sbh_full_00" --allow-patch-changes &gt; "$run/sbh.csv"</pre>
+<h3>Generate the plots</h3>
+<p><a href="../../Scripts/Postprocessing/plot_history.py">plot_history.py</a> requires Matplotlib 3.6 or newer. Use the archived CSV files to reproduce the plots without running Elliptica.</p>
+<p>The first command uses a separate <a href="results/nsns.csv">11-record binary run</a> to show <a href="results/nsns.png">signed mass errors</a>. The second plots the black hole study.</p>
+<pre>python3 Scripts/Postprocessing/plot_history.py Doc/HTML/results/nsns.csv nsns.png
+python3 Scripts/Postprocessing/plot_history.py Doc/HTML/results/sbh.csv sbh.png</pre>
+<p>For the five-grid binary, plot the full history and then select the final record of each successive grid.</p>
+<pre>history=Doc/HTML/results/nsns-refinement.csv
+python3 Scripts/Postprocessing/plot_history.py "$history" nsns-refinement.png --absolute-mass-error
+python3 Scripts/Postprocessing/plot_history.py "$history" nsns-endpoints.png --endpoints</pre>
+<p>For your own run, replace the input CSV and output filename. The SBH mass comparison assumes a nonspinning isolated hole. Compare the data with your parameter snapshot before applying that interpretation to other models.</p>
+</section>
+<section id="assessment">
+<h2>Report accuracy</h2>
+<p>Check the saved parameter snapshot and log for an unexpected restart or a change of settings. If a maximum rises while the RMS falls, inspect the <a href="diagnostics.html#norms">patch containing the peak</a>.</p>
+<p>For each quantity of interest, report the target error, change over the final iterations at fixed resolution, and change between settled stages. Give the grid, norm, observer and region used for each comparison. If the variation within a stage is comparable to the change between stages, further iteration is needed to isolate resolution dependence.</p>
+<p>Set tolerances from the intended application. Neither the number of scheduled iterations nor a single residual threshold establishes suitability for evolution. Record any failed diagnostics alongside the quantities that meet their targets.</p>
+</section>
+<footer><a href="diagnostics.html">← Diagnostics</a><a href="methods.html#convergence">Stopping tests →</a></footer>
+</main>
+</body>
+</html>

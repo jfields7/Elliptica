@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mass calibration · Elliptica</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="mobile"><a href="#contents">Documentation</a><a href="#topics">On this page</a></div>
+<nav id="contents" aria-label="Documentation">
+<a class="brand" href="index.html">Elliptica</a>
+<strong>Getting started</strong>
+<a href="index.html">Tutorials</a>
+<a href="setup.html">Build and run</a>
+<a href="umfpack.html">Install UMFPACK</a>
+<strong>Initial data</strong>
+<ul class="systems">
+<li><a href="single-neutron-star.html">Single neutron star</a>
+  <ul>
+    <li><a href="tov.html">Spherical models (TOV)</a></li>
+    <li><a aria-current="page" href="mass-calibration.html">Mass calibration</a></li>
+    <li><a href="sns.html">3D model (SNS)</a></li>
+  </ul></li>
+<li><a href="sbh.html">Single black hole</a></li>
+<li><a href="bhbh.html">Binary black holes</a></li>
+<li><a href="nsns.html">Binary neutron stars</a>
+  <ul>
+    <li><a href="bns-worked.html">Worked binary example</a></li>
+  </ul></li>
+<li><a href="bhns.html">Black hole and neutron star</a></li>
+</ul>
+<strong>Reference</strong>
+<a href="physics.html">Physics</a>
+<a href="methods.html">Numerical methods</a>
+<a href="diagnostics.html">Diagnostics</a>
+<a href="evaluation.html">Evaluating calculations</a>
+<a href="parameters.html">Parameter reference</a>
+<a href="eos.html">Equation of state</a>
+<a href="examples.html">Example files</a>
+<a href="help.html">Restarts and troubleshooting</a>
+</nav>
+<nav id="topics" aria-label="On this page">
+<strong>On this page</strong>
+<a href="#model">Physical targets</a>
+<a href="#calibration">Calibrate one star</a>
+<a href="#pair">Prepare the binary</a>
+<a href="#measure">Check both stars</a>
+<a href="#next">Using the calibration</a>
+</nav>
+<main id="main">
+<header><small><a href="single-neutron-star.html">Single neutron star</a></small>
+<h1>Target an isolated ADM mass of 1.4 M☉</h1></header>
+<p>This calculation uses two identical isolated TOV models to initialize a binary and checks the first outer iteration. The <a href="nsns.html#input">NSNS tutorial</a> covers the full input.</p>
+<section id="model">
+<h2>1. Specify the physical targets</h2>
+<p>Choose an isolated gravitational (ADM) mass of 1.4 M☉ for each star. Use the same polytrope for both, with P = 96.7ρ₀² in geometric units (G = c = M☉ = 1). Set the coordinate separation to 50, the stellar rotation vectors to zero and the initial orbital frequency to <code>auto</code>.</p>
+<p>The <a href="../../Src/Projects/NS_NS_Binary_Initial_Data/NSNS_ParFiles/NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosK96.7--d50_optim_nab8.par">supplied binary input</a> already specifies this orbit and pressure law. Its two <code>1.4</code> values specify <strong>baryonic</strong> masses. We need to change both. The combined binary ADM mass is a separate observable that includes the interaction between the stars.</p>
+</section>
+<section id="calibration">
+<h2>2. Calibrate one star</h2>
+<p>The <a href="tov.html#mass">TOV mass conversion</a> gives 1.5086680 M☉ of baryonic mass at 1001 radial points. Use the script below to check this value, then double the radial intervals twice while holding baryonic mass fixed. Run these commands in Bash from the repository root after <a href="setup.html#build">building Elliptica</a>. Step 4 uses Python 3.</p>
+<pre>run=$(mktemp -d "$HOME/elliptica-XXXXXX")
+echo "$run"
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
+bash Scripts/Misc/calibrate_tov.sh "$run"</pre>
+<p>The <a href="../../Scripts/Misc/calibrate_tov.sh">calibration script</a> runs three isolated models, prints their masses and radii, and saves each input and log in <code>$run/calibration</code>. Use a fresh directory for each calibration.</p>
+<table>
+<caption>Measured isolated models at fixed baryonic mass</caption>
+<thead><tr><th scope="col">Radial points</th><th scope="col">ADM mass (M☉)</th><th scope="col">Isotropic radius</th></tr></thead>
+<tbody>
+<tr><td>1001</td><td>1.40000002</td><td>7.86880446</td></tr>
+<tr><td>2001</td><td>1.39998677</td><td>7.86887642</td></tr>
+<tr><td>4001</td><td>1.39998209</td><td>7.86890188</td></tr>
+</tbody></table>
+<p>The ADM mass changes by about 1.32 × 10<sup>−5</sup> M☉ on the first refinement and 4.68 × 10<sup>−6</sup> M☉ on the second. The close match at 1001 points depends on the resolution. We keep the tabulated target for this check. For tighter accuracy, repeat the mass inversion at your chosen radial resolution.</p>
+</section>
+<section id="pair">
+<h2>3. Prepare a single binary iteration</h2>
+<p>Start with the <a href="inputs/nsns.par">one-iteration binary input</a>. It keeps both stars spherical and leaves force balance and momentum control off.</p>
+<pre>cp Doc/HTML/inputs/nsns.par "$run/pair.par"</pre>
+<p>In <code>$run/pair.par</code>, replace both baryonic mass assignments.</p>
+<pre class="settings">NS1_baryonic_mass = 1.5086680
+NS2_baryonic_mass = 1.5086680</pre>
+<pre>./Exe/elliptica "$run/pair.par" &gt; "$run/pair.log" 2&gt;&amp;1
+tail "$run/pair.log"</pre>
+<p>Use the properties history for the 8 × 8 × 12 grid to check how many iterations were recorded.</p>
+<pre>stage="$run/pair_00/NSNS_pair_8x8x12_00"
+diag="$stage/Diagnostics_00"
+props="$diag/NSNS_properties.txt"
+grep "# iteration" "$props"</pre>
+<p>One run took about 39 seconds and peaked at 2.54 GiB of resident memory with four OpenMP threads and one OpenBLAS thread. These figures apply only to this check. The log mentioned outer iterations 0 and 1, but the properties file contained just one record, <code># iteration = 0</code>. Use the <a href="diagnostics.html#files">history inside Diagnostics_00</a> to count samples. The file beside that directory holds only the latest record.</p>
+</section>
+<section id="measure">
+<h2>4. Check both stars against their targets</h2>
+<pre>python3 Scripts/Postprocessing/diagnostics.py masses "$diag"
+grep baryonic_mass "$props"
+grep chi_z_current "$props"</pre>
+<table>
+<caption>Measured values at iteration 0</caption>
+<thead><tr><th scope="col">Quantity</th><th scope="col">NS1</th><th scope="col">NS2</th></tr></thead>
+<tbody>
+<tr><td>Target baryonic mass (M☉)</td><td>1.508668</td><td>1.508668</td></tr>
+<tr><td>Current baryonic mass (M☉)</td><td>1.729204</td><td>1.734252</td></tr>
+<tr><td>Mass error</td><td>+14.62%</td><td>+14.95%</td></tr>
+<tr><td>Current dimensionless spin χ<sub>z</sub></td><td>0.008747</td><td>0.008703</td></tr>
+</tbody></table>
+<p>The binary starts with both stars above target. The isolated calibration still applies to the requested mass. Elliptica evaluates <code>NS1_TOV_ADM_mass</code> at the <em>current</em> baryonic mass, so this first record gives 1.579477 M☉. See <a href="diagnostics.html#stars">stellar mass fields</a> and <a href="diagnostics.html#norms">patch residuals for this run</a>.</p>
+</section>
+<section id="next">
+<h2>5. Use the calibration in a longer run</h2>
+<p>For a binary with these isolated masses, start from a fresh copy of the <a href="inputs/nsns-full.par">five-grid input</a> and change both baryonic targets to 1.5086680. Keep the surface, orbital control and resolution schedules intact. Extending only the grid counts in the short input would leave the stars spherical and both orbital controls disabled.</p>
+<p>The <a href="bns-worked.html">completed binary example</a> uses 1.4 M☉ of baryonic mass per star. Its plots illustrate how to assess a longer calculation. The modified model here has only been checked through its first iteration.</p>
+</section>
+<footer><a href="tov.html#mass">← TOV mass conversion</a><a href="sns.html">3D neutron star →</a></footer>
+</main>
+</body>
+</html>

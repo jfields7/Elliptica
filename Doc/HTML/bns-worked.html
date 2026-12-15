@@ -16,17 +16,26 @@
 <a href="setup.html">Build and run</a>
 <a href="umfpack.html">Install UMFPACK</a>
 <strong>Initial data</strong>
-<a href="tov.html">Spherical neutron star</a>
-<a href="sbh.html">Single black hole</a>
-<a href="sns.html">Single neutron star</a>
-<a href="bhbh.html">Binary black holes</a>
-<a href="nsns.html">Binary neutron stars</a>
-<a aria-current="page" href="bns-worked.html">Worked binary example</a>
-<a href="bhns.html">Black hole and neutron star</a>
+<ul class="systems">
+<li><a href="single-neutron-star.html">Single neutron star</a>
+  <ul>
+    <li><a href="tov.html">Spherical models (TOV)</a></li>
+    <li><a href="mass-calibration.html">Mass calibration</a></li>
+    <li><a href="sns.html">3D model (SNS)</a></li>
+  </ul></li>
+<li><a href="sbh.html">Single black hole</a></li>
+<li><a href="bhbh.html">Binary black holes</a></li>
+<li><a href="nsns.html">Binary neutron stars</a>
+  <ul>
+    <li><a aria-current="page" href="bns-worked.html">Worked binary example</a></li>
+  </ul></li>
+<li><a href="bhns.html">Black hole and neutron star</a></li>
+</ul>
 <strong>Reference</strong>
 <a href="physics.html">Physics</a>
 <a href="methods.html">Numerical methods</a>
 <a href="diagnostics.html">Diagnostics</a>
+<a href="evaluation.html">Evaluating calculations</a>
 <a href="parameters.html">Parameter reference</a>
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
@@ -34,112 +43,143 @@
 </nav>
 <nav id="topics" aria-label="On this page">
 <strong>On this page</strong>
-<a href="#model">Physical targets</a>
-<a href="#calibration">Calibrate one star</a>
-<a href="#pair">Prepare the binary</a>
-<a href="#measure">Check both stars</a>
-<a href="#patches">Compare patches</a>
-<a href="#next">Before a longer run</a>
+<a href="#model">Choose the model</a>
+<a href="#pair">Set the schedule</a>
+<a href="#measure">First iteration</a>
+<a href="#controls">First 80 iterations</a>
+<a href="#patches">Grid refinement</a>
+<a href="#next">Final measurements</a>
 </nav>
 <main id="main">
-<header><small>Worked example</small>
-<h1>Two stars of 1.4 solar masses</h1></header>
-<p>This calculation uses two identical isolated TOV models to initialize a binary and checks the first outer iteration. The <a href="nsns.html#input">NSNS tutorial</a> covers the full input.</p>
+<header><small><a href="nsns.html">Binary neutron stars</a></small>
+<h1>An equal-mass binary on five grids</h1></header>
+<p>Follow one binary neutron star calculation from two spherical TOV models through 290 outer iterations. We’ll check how the masses approach their targets, when the orbit changes and where the largest constraint violations occur as the grid is refined.</p>
+<aside><strong>Follow along with saved results.</strong> The <a href="inputs/nsns-full.par">annotated input</a> and <a href="results/nsns-refinement.csv">290-row history</a> describe the same calculation, <code>test3</code>. The tables and plot below use its saved diagnostics. You can work through the entire example without running Elliptica.</aside>
 <section id="model">
-<h2>1. Specify the physical targets</h2>
-<p>Choose an isolated gravitational (ADM) mass of 1.4 M☉ for each star. Use the same polytrope for both, with P = 96.7ρ₀² in geometric units (G = c = M☉ = 1). Set the coordinate separation to 50, the stellar rotation vectors to zero and the initial orbital frequency to <code>auto</code>.</p>
-<p>The <a href="../../Src/Projects/NS_NS_Binary_Initial_Data/NSNS_ParFiles/NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosK96.7--d50_optim_nab8.par">supplied binary input</a> already specifies this orbit and pressure law. Its two <code>1.4</code> values specify <strong>baryonic</strong> masses. We need to change both. The combined binary ADM mass is a separate observable that includes the interaction between the stars.</p>
-</section>
-<section id="calibration">
-<h2>2. Calibrate one star</h2>
-<p>The <a href="tov.html#mass">TOV mass conversion</a> gives 1.5086680 M☉ of baryonic mass at 1001 radial points. Check this value with <a href="inputs/star.par">star.par</a>, then double the radial intervals twice while holding baryonic mass fixed. Run these commands in Bash from the repository root after <a href="setup.html#build">building Elliptica</a>. The analysis in steps 4 and 5 uses Python 3.</p>
-<pre>run=$(mktemp -d "$HOME/elliptica-XXXXXX")
-echo "$run"
-export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
-bash Scripts/Misc/calibrate_tov.sh "$run"</pre>
-<p>The <a href="../../Scripts/Misc/calibrate_tov.sh">calibration script</a> runs three isolated models, prints their masses and radii, and saves each input and log in <code>$run/calibration</code>. Use a fresh directory for each calibration.</p>
-<table>
-<caption>Measured isolated models at fixed baryonic mass</caption>
-<thead><tr><th scope="col">Radial points</th><th scope="col">ADM mass (M☉)</th><th scope="col">Isotropic radius</th></tr></thead>
-<tbody>
-<tr><td>1001</td><td>1.40000002</td><td>7.86880446</td></tr>
-<tr><td>2001</td><td>1.39998677</td><td>7.86887642</td></tr>
-<tr><td>4001</td><td>1.39998209</td><td>7.86890188</td></tr>
-</tbody></table>
-<p>The ADM mass changes by about 1.32 × 10<sup>−5</sup> M☉ on the first refinement and 4.68 × 10<sup>−6</sup> M☉ on the second. The close match at 1001 points depends on the resolution. We keep the tabulated target for this check. For tighter accuracy, repeat the mass inversion at your chosen radial resolution.</p>
+<h2>1. Choose the model</h2>
+<p>Set the coordinate separation to 50 in units with G = c = M☉ = 1. Initialize the fields from two isolated stars and let Elliptica estimate the starting orbital angular velocity Ω.</p>
+<pre class="settings">Project = NS_NS_binary_initial_data
+NSNS_separation = 50.
+NSNS_angular_velocity = auto
+SYS_initialize = TOV+TOV</pre>
+<p>Use the same polytrope P = 96.7ρ₀² for both stars. The following settings specify the first star. The input repeats them with the <code>NS2_</code> prefix for the second.</p>
+<pre class="settings">NS1_baryonic_mass = 1.4
+NS1_EoS_type = polytropic
+NS1_EoS_unit = geo
+NS1_EoS_K0 = [96.7]
+NS1_EoS_Gamma = [2]
+NS1_Omega_x = 0.
+NS1_Omega_y = 0.
+NS1_Omega_z = 0.
+NS1_Euler_const_criteria = fix_baryonic_mass</pre>
+<p>The mass control adjusts each star’s Euler integration constant to recover <strong>1.4 M☉ of baryonic mass</strong>. The corresponding isolated gravitational mass is about 1.3081 M☉. To choose an isolated gravitational mass of 1.4 M☉ instead, see the <a href="mass-calibration.html">mass calibration example</a>.</p>
+<p>The three stellar rotation components are independent of the orbital frequency. We’ll check the measured spin after the stars have adjusted to the binary configuration.</p>
 </section>
 <section id="pair">
-<h2>3. Prepare a single binary iteration</h2>
-<p>Start with the <a href="inputs/nsns.par">one-iteration binary input</a>. It keeps both stars spherical and leaves force balance and momentum control off.</p>
-<pre>cp Doc/HTML/inputs/nsns.par "$run/pair.par"</pre>
-<p>In <code>$run/pair.par</code>, replace both baryonic mass assignments.</p>
-<pre class="settings">NS1_baryonic_mass = 1.5086680
-NS2_baryonic_mass = 1.5086680</pre>
-<p>Before launching, check for two masses of <code>1.5086680</code>, two spherical surfaces (<code>perfect_s2</code>), two force balance settings of <code>none</code> and grid counts of 8, 8 and 12.</p>
-<pre>./Exe/elliptica "$run/pair.par" &gt; "$run/pair.log" 2&gt;&amp;1
-tail "$run/pair.log"</pre>
-<p>Use the properties history for the 8 × 8 × 12 grid to check how many iterations were recorded.</p>
-<pre>stage="$run/pair_00/NSNS_pair_8x8x12_00"
-diag="$stage/Diagnostics_00"
-props="$diag/NSNS_properties.txt"
-grep "# iteration" "$props"</pre>
-<p>One run took about 39 seconds and peaked at 2.54 GiB of resident memory with four OpenMP threads and one OpenBLAS thread. These figures apply only to this check. The log mentioned outer iterations 0 and 1, but the properties file contained just one record, <code># iteration = 0</code>. Use the <a href="diagnostics.html#files">history inside Diagnostics_00</a> to count samples. The file beside that directory holds only the latest record.</p>
+<h2>2. Set the iteration schedule</h2>
+<p>Start with spherical surfaces. Allow the surface shape to change on the second iteration. Delay the orbital adjustments so the first few iterations can change the matter and fields at fixed Ω.</p>
+<pre class="settings">NS1_surface_type = perfect_s2-&gt;topology_s2
+NS2_surface_type = perfect_s2-&gt;topology_s2
+NS1_force_balance_equation = none(x4)-&gt;adjust(d/dy:Omega)
+NS2_force_balance_equation = none(x4)-&gt;adjust(d/dy:Omega)
+NSNS_P_ADM_control_method = adjust(x_CM,y_CM)
+NSNS_P_ADM_control_update_weight = 0.(x10)-&gt;0.2</pre>
+<p>The first four records use the initial Ω. Starting at iteration 4, force balance can adjust Ω. At iteration 10 the rotation center control begins using 20% of each proposed correction to reduce net linear momentum.</p>
+<pre class="settings">n_a = 12(x80)-&gt;14(x60)-&gt;16(x50)-&gt;18(x50)-&gt;20(x50)
+n_b = 12(x80)-&gt;14(x60)-&gt;16(x50)-&gt;18(x50)-&gt;20(x50)
+n_c = 12(x80)-&gt;14(x60)-&gt;16(x50)-&gt;18(x50)-&gt;20(x50)
+txt_output_0d = ham,mom,eq_residual</pre>
+<p>Each direction starts at 12 points for 80 iterations. The next grid gets 60 iterations and the last three get 50 each. The <a href="nsns.html#mesh">project tutorial</a> starts at 8 × 8 × 12. For this calculation all three directions follow the same schedule. The final line saves per-patch constraint and equation residuals.</p>
+<h3>Optional full calculation</h3>
+<p>Use the complete file for the remaining <a href="nsns.html#equations">equation and solver settings</a>. This is a multi-hour calculation. From the repository root on a suitably provisioned machine, use a fresh run directory on persistent storage and set the thread count for your allocation.</p>
+<pre>run=$(mktemp -d "$HOME/elliptica-XXXXXX")
+echo "$run"
+cp Doc/HTML/inputs/nsns-full.par "$run/pair_full.par"
+export OPENBLAS_NUM_THREADS=1
+./Exe/elliptica "$run/pair_full.par" &gt; "$run/pair_full.log" 2&gt;&amp;1</pre>
+<p>For a short local check, use the <a href="nsns.html#run">single-iteration input</a>. Its coarser grid gives different initial values.</p>
 </section>
 <section id="measure">
-<h2>4. Check both stars against their targets</h2>
-<p>Use the <a href="../../Scripts/Postprocessing/diagnostics.py">Python 3 diagnostics script</a> to calculate both mass errors. The properties file also gives the measured spin, individual masses and orbital quantities.</p>
-<pre>python3 Scripts/Postprocessing/diagnostics.py masses "$diag"
-grep baryonic_mass "$props"
-grep chi_z_current "$props"
-grep ADM_mass "$props"
-grep NSNS_ "$props"</pre>
-<p>Compare <code>NS1_baryonic_mass_current</code> with <code>NS1_baryonic_mass</code> and repeat for NS2. For each star the fractional error is (current − target) / target.</p>
+<h2>3. Read the first record</h2>
+<p>Find <code>iteration = 0</code> in the <a href="results/nsns-refinement.csv">CSV</a>. The columns <code>NS1_target</code> and <code>NS2_target</code> give the requested masses. Each signed error is 100 × (current / target − 1).</p>
 <table>
-<caption>Measured values at iteration 0</caption>
-<thead><tr><th scope="col">Quantity</th><th scope="col">NS1</th><th scope="col">NS2</th></tr></thead>
+<caption>Mass control on the initial 12 × 12 × 12 grid</caption>
+<thead><tr><th scope="col">Star</th><th scope="col">Target (M☉)</th><th scope="col">Current (M☉)</th><th scope="col">Error</th></tr></thead>
 <tbody>
-<tr><td>Target baryonic mass (M☉)</td><td>1.508668</td><td>1.508668</td></tr>
-<tr><td>Current baryonic mass (M☉)</td><td>1.729204</td><td>1.734252</td></tr>
-<tr><td>Mass error</td><td>+14.62%</td><td>+14.95%</td></tr>
-<tr><td>Current dimensionless spin χ<sub>z</sub></td><td>0.008747</td><td>0.008703</td></tr>
+<tr><td>NS1</td><td>1.4</td><td>1.611997</td><td>+15.14%</td></tr>
+<tr><td>NS2</td><td>1.4</td><td>1.615392</td><td>+15.39%</td></tr>
 </tbody></table>
-<p>The separation was 50 and the initial orbital angular velocity was 0.00491311. The reported binary ADM mass was 2.991651 M☉. Both current baryonic masses are too high, and setting the rotation vectors to zero still gave a measurable spin. Check the <a href="diagnostics.html#spin">spin convention</a> before comparing different builds. The initial frequency has yet to undergo a force balance update.</p>
-<p>The same record gives <code>NS1_ADM_mass</code> = 1.417231 and <code>NS1_TOV_ADM_mass</code> = 1.579477. The first integrates over the star in the binary. The second uses an isolated TOV solution at the <em>current</em> baryonic mass of 1.729204 M☉. See <a href="diagnostics.html#stars">stellar mass definitions</a>. Use the matched baryonic quantities above to check mass control and the separate isolated solve to check the original conversion.</p>
-<aside><strong>Mass errors remain above 14%.</strong> The x component of net ADM momentum was already about 6.69 × 10<sup>−9</sup>, below the input’s 10<sup>−8</sup> control tolerance. That tolerance governs a correction to the rotation center. It says nothing about either star’s mass error.</aside>
+<p>Both stars start above target. At the same time the net ADM momentum magnitude is only 7.51 × 10⁻¹², well below the input’s 10⁻⁸ momentum tolerance. That tolerance governs the center correction. The two mass errors must be tracked separately.</p>
+<p>If you ran the calculation, read the <a href="diagnostics.html#files">history inside the diagnostics directory</a>. The properties file one level above it contains only the latest record.</p>
+<pre>diag="$run/pair_full_00/NSNS_pair_full_12x12x12_00/Diagnostics_00"
+python3 Scripts/Postprocessing/diagnostics.py masses "$diag" &gt; "$run/masses.txt"
+head "$run/masses.txt"</pre>
+</section>
+<section id="controls">
+<h2>4. Follow the first 80 iterations</h2>
+<table>
+<caption>Selected records at fixed resolution. After iteration 0 the two stars have nearly identical mass errors.</caption>
+<thead><tr><th scope="col">Iteration</th><th scope="col">NS1 mass error</th><th scope="col">Ω</th><th scope="col">|P<sub>ADM</sub>|</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>+15.1426%</td><td>0.00473286</td><td>7.51e-12</td></tr>
+<tr><td>1</td><td>+1.6615%</td><td>0.00473286</td><td>2.74e-10</td></tr>
+<tr><td>4</td><td>+0.4857%</td><td>0.00483699</td><td>1.46e-08</td></tr>
+<tr><td>5</td><td>-0.1623%</td><td>0.00489593</td><td>4.02e-08</td></tr>
+<tr><td>10</td><td>-0.1166%</td><td>0.00482184</td><td>1.80e-07</td></tr>
+<tr><td>20</td><td>-0.0814%</td><td>0.00454617</td><td>1.52e-08</td></tr>
+<tr><td>40</td><td>-0.0315%</td><td>0.00431356</td><td>9.96e-09</td></tr>
+<tr><td>79</td><td>-0.0013%</td><td>0.00427761</td><td>1.18e-08</td></tr>
+</tbody></table>
+<p><strong>Surface fitting.</strong> At iteration 1, both mass errors have fallen to about 1.66%. Surface fitting and mass control are active together, so this change alone cannot tell us how much each contributed.</p>
+<p><strong>Force balance.</strong> Ω first changes at iteration 4 and peaks at 5. The mass error changes sign between those records. It reaches −0.60% at iteration 6, so stopping at the first target crossing would miss the subsequent drift.</p>
+<p><strong>Linear momentum.</strong> The momentum magnitude rises through iteration 10, then falls by more than a factor of ten by iteration 20. It passes below 10⁻⁸ by iteration 40 and rises above it again by 79. The CSV reports the vector magnitude, while the control acts on individual components.</p>
+<figure>
+<a href="results/nsns-refinement.png"><img src="results/nsns-refinement.png" alt="The orbital frequency and spin change most on the first grid. The mass errors oscillate and the constraint maxima fall in steps over five grids."></a>
+<figcaption>The first dotted line marks the end of the 12-point stage. The top left panel uses absolute mass errors to show their range on a logarithmic scale. Use the signed CSV values to identify target crossings.</figcaption>
+</figure>
 </section>
 <section id="patches">
-<h2>5. Find the largest residuals</h2>
-<p>Compare the left central box with the largest values across the grid. The script reads each patch header to locate the <a href="diagnostics.html#norms">norms</a>, since stellar and exterior patches have different fields.</p>
-<pre>python3 Scripts/Postprocessing/diagnostics.py patch "$diag/left_central_box_left_X0Y0Z0_0d.txt"
-python3 Scripts/Postprocessing/diagnostics.py peaks "$diag"</pre>
-<p>Read <code>ham1|Linf</code> and <code>psi_eq_residual|Linf</code> from the single-patch output. The second command checks all 36 patch files and lists the patches with the largest value of each norm. Two exterior patches tie for the largest ψ residual.</p>
+<h2>5. Compare the five grids</h2>
+<p>The saved iteration counter resets at each refinement. In the CSV, <code>local_iteration</code> preserves that counter and <code>iteration</code> counts continuously from 0 to 289. For example, the first record on the 14-point grid is local iteration 0 and overall iteration 80.</p>
+<p>Compare iterations 79 and 80. The maximum ψ equation residual rises from 1.12 × 10⁻⁵ to 1.49 × 10⁻⁴ on the new grid. By iteration 139 it falls to 2.24 × 10⁻⁶. Compare the ends of the stages to see what remains after the solver has adjusted to each grid.</p>
 <table>
-<caption>Patch maxima for the first iteration</caption>
-<thead><tr><th scope="col">Patch</th><th scope="col">Hamiltonian</th><th scope="col">ψ equation</th></tr></thead>
+<caption>Largest absolute values over 36 patches at the last iteration of each grid</caption>
+<thead><tr><th scope="col">Points per direction</th><th scope="col">Iteration</th><th scope="col">Hamiltonian</th><th scope="col">ψ equation</th></tr></thead>
 <tbody>
-<tr><td><code>left_central_box_left</code></td><td>0.000873</td><td>0.000292</td></tr>
-<tr><td><code>left_outermost_down</code></td><td>2.31167</td><td>0.80969</td></tr>
-<tr><td><code>left_outermost_left</code></td><td>1.53951</td><td>0.81242</td></tr>
-<tr><td><code>right_outermost_right</code></td><td>1.40611</td><td>0.81242</td></tr>
+<tr><td>12</td><td>79</td><td>1.015e-03</td><td>1.123e-05</td></tr>
+<tr><td>14</td><td>139</td><td>1.099e-04</td><td>2.244e-06</td></tr>
+<tr><td>16</td><td>189</td><td>2.867e-05</td><td>4.340e-07</td></tr>
+<tr><td>18</td><td>239</td><td>7.121e-06</td><td>8.189e-08</td></tr>
+<tr><td>20</td><td>289</td><td>1.685e-06</td><td>1.516e-08</td></tr>
 </tbody></table>
-<p>Looking only at the left central box misses both maxima. The largest values here occur on outer patches. These are pointwise maxima, while <a href="nsns.html#equations">the Newton stopping test</a> uses patch RMS residuals and permits only one correction per field in this input. Applying <code>solve_residual = 1E-10</code> to the Hamiltonian column would mix different diagnostics.</p>
+<p>The Hamiltonian maximum drops by a factor of about 602. Its location changes too. At the first two endpoints it lies on an outermost patch. On the last three grids it lies on <code>left_NS1_around_down_X0Y0Z0</code>. Tracking only the first patch would miss the maximum near NS1.</p>
+<p>To locate these peaks in your own run, use the patch histories. The summary CSV retains the maxima only.</p>
+<pre>for stage in "$run/pair_full_00"/NSNS_pair_full_*; do
+    echo "$stage"
+    python3 Scripts/Postprocessing/diagnostics.py peaks "$stage/Diagnostics_00" | tail -1
+done</pre>
+<p>All three momentum constraint maxima also decrease between successive endpoints. Individual field equations can behave differently. For example, the maximum residual of the first star’s velocity potential increases from 3.28 × 10⁻⁹ at 14 points to 9.26 × 10⁻⁹ at 18 points before falling to 3.33 × 10⁻⁹.</p>
 </section>
 <section id="next">
-<h2>6. Decide what a longer run must demonstrate</h2>
-<p>The short check establishes that the requested inputs reached the solver and produced readable diagnostics. A single record cannot show a convergence trend. To prepare the full 290-iteration schedule for a larger machine, copy the original example with all stages enabled.</p>
-<pre>src=Src/Projects/NS_NS_Binary_Initial_Data/NSNS_ParFiles
-input="$src/NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosK96.7--d50_optim_nab8.par"
-cp "$input" "$run/pair_full.par"</pre>
-<p>In <code>pair_full.par</code>, set <code>NS1_baryonic_mass</code> and <code>NS2_baryonic_mass</code> to <code>1.5086680</code> as in <a href="#pair">step 3</a>. Leave all schedules intact.</p>
-<p>Copy <code>pair_full.par</code> to a persistent, fresh run directory. Extending the point counts in the shortened file alone would leave surface fitting and both orbital controls disabled.</p>
-<ol>
-<li><strong>At fixed resolution</strong>, track both mass errors, spin components, orbital frequency and net momentum. Mark the switch to fitted surfaces after one iteration, force balance after four and momentum control after ten. Check the actual records around each transition.</li>
-<li><strong>Across the grid</strong>, follow the Hamiltonian, all three momentum constraints and each field residual over successive iterations. Compare matching patches and norms within each stage and identify where the largest errors occur.</li>
-<li><strong>Between resolutions</strong>, compare settled values at the end of each <a href="nsns.html#mesh">grid stage</a>. If a quantity is still drifting within a stage, a change at the next stage cannot be attributed to resolution alone.</li>
-</ol>
-<p>Before using the data for evolution, establish error budgets for the intended application. The supplied schedule gives iteration counts. It provides no validated tolerances for the final mass, spin or constraint errors, and no reference endpoint for this modified binary.</p>
+<h2>6. Read the final solution</h2>
+<table>
+<caption>Iteration 289 on the 20 × 20 × 20 grid, in geometric units</caption>
+<thead><tr><th scope="col">Quantity</th><th scope="col">Measured value</th></tr></thead>
+<tbody>
+<tr><td>Baryonic mass of each star</td><td>1.40000018 M☉</td></tr>
+<tr><td>Isolated TOV mass of each star</td><td>1.30810088 M☉</td></tr>
+<tr><td>Spin S<sub>z</sub> of each star</td><td>−0.00034171</td></tr>
+<tr><td>Orbital angular velocity Ω</td><td>0.00427571</td></tr>
+<tr><td>System ADM mass</td><td>2.60051335 M☉</td></tr>
+<tr><td>Binding energy</td><td>−0.01568841 M☉</td></tr>
+<tr><td>ADM angular momentum J<sub>z</sub></td><td>8.267738</td></tr>
+<tr><td>Net ADM momentum magnitude</td><td>2.97 × 10⁻⁹</td></tr>
+</tbody></table>
+<p>Both baryonic masses finish about 0.0000128% above target. To check the binding energy, subtract the two isolated TOV masses from the system ADM mass. The difference is 2.60051335 − 2 × 1.30810088 = −0.01568841 M☉. The TOV masses, binding energy and angular momentum come from the final properties record.</p>
+<p>The zero stellar rotation inputs leave a small measured spin. The table uses the dimensional <code>spin_z</code> field. See <a href="diagnostics.html#spin">spin conventions</a> before comparing it with dimensionless χ.</p>
+<p>To estimate how much the last refinement changed the solution, <a href="evaluation.html#refinement">compare the mass drift within each grid with the change between grids</a>. You can also <a href="evaluation.html#analysis">recreate the plots from the CSV</a>.</p>
 </section>
-<footer><a href="nsns.html">← Binary input walkthrough</a><a href="parameters.html#binary">Orbital controls →</a></footer>
+<footer><a href="nsns.html">← Binary input walkthrough</a><a href="evaluation.html#refinement">Evaluate the solution →</a></footer>
 </main>
 </body>
 </html>

@@ -16,17 +16,26 @@
 <a href="setup.html">Build and run</a>
 <a href="umfpack.html">Install UMFPACK</a>
 <strong>Initial data</strong>
-<a href="tov.html">Spherical neutron star</a>
-<a href="sbh.html">Single black hole</a>
-<a href="sns.html">Single neutron star</a>
-<a href="bhbh.html">Binary black holes</a>
-<a href="nsns.html">Binary neutron stars</a>
-<a href="bns-worked.html">Worked binary example</a>
-<a href="bhns.html">Black hole and neutron star</a>
+<ul class="systems">
+<li><a href="single-neutron-star.html">Single neutron star</a>
+  <ul>
+    <li><a href="tov.html">Spherical models (TOV)</a></li>
+    <li><a href="mass-calibration.html">Mass calibration</a></li>
+    <li><a href="sns.html">3D model (SNS)</a></li>
+  </ul></li>
+<li><a href="sbh.html">Single black hole</a></li>
+<li><a href="bhbh.html">Binary black holes</a></li>
+<li><a href="nsns.html">Binary neutron stars</a>
+  <ul>
+    <li><a href="bns-worked.html">Worked binary example</a></li>
+  </ul></li>
+<li><a href="bhns.html">Black hole and neutron star</a></li>
+</ul>
 <strong>Reference</strong>
 <a href="physics.html">Physics</a>
 <a aria-current="page" href="methods.html">Numerical methods</a>
 <a href="diagnostics.html">Diagnostics</a>
+<a href="evaluation.html">Evaluating calculations</a>
 <a href="parameters.html">Parameter reference</a>
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
@@ -63,16 +72,17 @@
 <tr><td>Equation sweep</td><td>Visit the fields in the prescribed order and mix the updated solution with the previous one.</td><td><code>solve_Order</code>, <code>solve_Max_Iteration</code>, <code>Eq_update_weight_*</code></td></tr>
 <tr><td>Newton step</td><td>Linearize a field equation and apply a weighted correction.</td><td><code>solve_Max_Newton_Step</code>, <code>solve_Newton_Update_Weight</code></td></tr>
 </tbody></table>
-<p>In the relaxed scheme, a field with weight w retains a fraction 1 − w of the previous value. The tutorial settings apply a full Newton correction within the field solve and retain 20% of the proposed field change after the sweep. The two weights act at different stages.</p>
+<p>The SNS, NSNS, BHNS and BHBH tutorials use one sweep per outer iteration with at most one Newton correction per field. In the relaxed scheme, a field with weight w retains a fraction 1 − w of the previous value. The tutorial settings apply a full Newton correction within the field solve and retain 20% of the proposed field change after the sweep. The two weights act at different stages.</p>
 </section>
 <section id="linear">
 <h2>Linear systems</h2>
 <p>The domain decomposition method (DDM) eliminates patch interiors and couples the interface unknowns through a Schur complement. The <a href="parameters.html#solve_ddm_schur_patch_solver">patch solver</a> selects dense LAPACK or sparse UMFPACK factorization. The interface solver has separate settings for factorization reuse and iterative convergence.</p>
+<p>These four inputs disable UMFPACK iterative refinement. The <a href="parameters.html#solve_UMFPACK_size">index size</a> is standard for BHNS and long for NSNS and BHBH. SNS leaves it at the default.</p>
 </section>
 <section id="convergence">
 <h2>Stopping tests and convergence</h2>
 <p>In the tutorial solves, a patch requests another Newton correction while its RMS residual exceeds both the absolute tolerance and the relative tolerance times its initial residual. With an initial residual of 10⁻³, an absolute tolerance of 10⁻¹⁰ and a relative factor of 10⁻⁵, the effective threshold is 10⁻⁸. The step cap can end the solve earlier.</p>
-<p>Assess convergence at fixed resolution from the histories of field residuals, constraint violations and physical observables. Compare settled values between resolutions to estimate sensitivity to discretization. A change immediately after refinement can also reflect interpolation and further iteration. The <a href="diagnostics.html#checks">diagnostics guide</a> covers these checks and the <a href="bns-worked.html#patches">binary example</a> compares patch maxima.</p>
+<p>The step cap applies within a single field solve. For the full calculation, see <a href="evaluation.html#refinement">how to distinguish iteration drift from resolution dependence</a>.</p>
 </section>
 </main>
 </body>

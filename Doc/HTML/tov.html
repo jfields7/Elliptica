@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spherical neutron star · Elliptica</title>
+<title>Spherical models (TOV) · Elliptica</title>
 <link rel="stylesheet" href="guide.css">
 </head>
 <body>
@@ -16,17 +16,26 @@
 <a href="setup.html">Build and run</a>
 <a href="umfpack.html">Install UMFPACK</a>
 <strong>Initial data</strong>
-<a aria-current="page" href="tov.html">Spherical neutron star</a>
-<a href="sbh.html">Single black hole</a>
-<a href="sns.html">Single neutron star</a>
-<a href="bhbh.html">Binary black holes</a>
-<a href="nsns.html">Binary neutron stars</a>
-<a href="bns-worked.html">Worked binary example</a>
-<a href="bhns.html">Black hole and neutron star</a>
+<ul class="systems">
+<li><a href="single-neutron-star.html">Single neutron star</a>
+  <ul>
+    <li><a aria-current="page" href="tov.html">Spherical models (TOV)</a></li>
+    <li><a href="mass-calibration.html">Mass calibration</a></li>
+    <li><a href="sns.html">3D model (SNS)</a></li>
+  </ul></li>
+<li><a href="sbh.html">Single black hole</a></li>
+<li><a href="bhbh.html">Binary black holes</a></li>
+<li><a href="nsns.html">Binary neutron stars</a>
+  <ul>
+    <li><a href="bns-worked.html">Worked binary example</a></li>
+  </ul></li>
+<li><a href="bhns.html">Black hole and neutron star</a></li>
+</ul>
 <strong>Reference</strong>
 <a href="physics.html">Physics</a>
 <a href="methods.html">Numerical methods</a>
 <a href="diagnostics.html">Diagnostics</a>
+<a href="evaluation.html">Evaluating calculations</a>
 <a href="parameters.html">Parameter reference</a>
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
@@ -40,8 +49,8 @@
 <a href="#mass">Choose a gravitational mass</a>
 </nav>
 <main id="main">
-<header><small>Tutorial 1 of 6</small>
-<h1>Spherical neutron star</h1></header>
+<header><small><a href="single-neutron-star.html">Single neutron star</a></small>
+<h1>Spherical models (TOV)</h1></header>
 <p>The SLy example uses the same baryonic mass and resolution as the <a href="setup.html#run">polytropic verification run</a>. <a href="#model">Run the model</a> or inspect the input below.</p>
 <section id="star">
 <h2>Single model</h2>
@@ -131,9 +140,9 @@ TOV_star_baryonic_mass_step = 0.01</pre>
 <tr><td>Bundled SLy4 table</td><td>1.5606052</td></tr>
 </tbody></table>
 <p>For the SLy fit, use <code>TOV_star_baryonic_mass = 1.5568002</code> at this resolution. Check the answer again at <a href="#resolution">higher resolution</a>. The digits above describe the numerical inversion at 1001 points.</p>
-<p>Carry the baryonic target into the <a href="sns.html#mass">single-star</a>, <a href="nsns.html#mass">binary neutron-star</a> or <a href="bhns.html#mass">mixed binary</a> input. Rotation and orbital binding change the interpretation of the ADM mass. The binary <code>E_ADM_target</code> control adjusts infall velocity to target the energy of the entire system.</p>
+<p>See the <a href="mass-calibration.html#calibration">three-resolution calibration</a> for the polytrope. Carry the baryonic target into the <a href="sns.html#mass">single-star</a>, <a href="nsns.html#mass">binary neutron-star</a> or <a href="bhns.html#mass">mixed binary</a> input. Rotation and orbital binding change the interpretation of the ADM mass. The binary <code>E_ADM_target</code> control adjusts infall velocity to target the energy of the entire system.</p>
 </section>
-<footer><a href="setup.html">← Build and run</a><a href="sbh.html">Single black hole →</a></footer>
+<footer><a href="single-neutron-star.html">← Single neutron star</a><a href="mass-calibration.html">Mass calibration →</a></footer>
 </main>
 </body>
 </html>

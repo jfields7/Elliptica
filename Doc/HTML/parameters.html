@@ -17,17 +17,26 @@
 <a href="setup.html">Build and run</a>
 <a href="umfpack.html">Install UMFPACK</a>
 <strong>Initial data</strong>
-<a href="tov.html">Spherical neutron star</a>
-<a href="sbh.html">Single black hole</a>
-<a href="sns.html">Single neutron star</a>
-<a href="bhbh.html">Binary black holes</a>
-<a href="nsns.html">Binary neutron stars</a>
-<a href="bns-worked.html">Worked binary example</a>
-<a href="bhns.html">Black hole and neutron star</a>
+<ul class="systems">
+<li><a href="single-neutron-star.html">Single neutron star</a>
+  <ul>
+    <li><a href="tov.html">Spherical models (TOV)</a></li>
+    <li><a href="mass-calibration.html">Mass calibration</a></li>
+    <li><a href="sns.html">3D model (SNS)</a></li>
+  </ul></li>
+<li><a href="sbh.html">Single black hole</a></li>
+<li><a href="bhbh.html">Binary black holes</a></li>
+<li><a href="nsns.html">Binary neutron stars</a>
+  <ul>
+    <li><a href="bns-worked.html">Worked binary example</a></li>
+  </ul></li>
+<li><a href="bhns.html">Black hole and neutron star</a></li>
+</ul>
 <strong>Reference</strong>
 <a href="physics.html">Physics</a>
 <a href="methods.html">Numerical methods</a>
 <a href="diagnostics.html">Diagnostics</a>
+<a href="evaluation.html">Evaluating calculations</a>
 <a aria-current="page" href="parameters.html">Parameter reference</a>
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
@@ -253,7 +262,7 @@ n_c = 12(x3) -&gt; 14(x2)</pre>
 </section>
 <section id="binary">
 <h2>Binary orbits</h2>
-<p>Defaults below use <a href="../../Src/Projects/NS_NS_Binary_Initial_Data/nsns_main.c">NSNS</a> for two neutron stars and <a href="../../Src/Projects/BH_NS_Binary_Initial_Data/bhns_main.c">BHNS</a> for a mixed pair. Substitute the matching <a href="#project">system prefix</a>. The <a href="../../Src/Projects/NS_NS_Binary_Initial_Data/NSNS_ParFiles/NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosK96.7--d50.par">equal-mass input</a> and the <a href="nsns.html#input">NSNS tutorial</a> set an automatic frequency and delays momentum control.</p>
+<p>Defaults below use <a href="../../Src/Projects/NS_NS_Binary_Initial_Data/nsns_main.c">NSNS</a> for two neutron stars and <a href="../../Src/Projects/BH_NS_Binary_Initial_Data/bhns_main.c">BHNS</a> for a mixed pair. Substitute the matching <a href="#project">system prefix</a>. The <a href="../../Src/Projects/NS_NS_Binary_Initial_Data/NSNS_ParFiles/NS1_m1.4_O0.0--NS2_m1.4_O0.0_eosK96.7--d50.par">equal-mass input</a> and the <a href="nsns.html#input">NSNS tutorial</a> set an automatic frequency and delay momentum control.</p>
 <dl class="options">
 <dt id="NSNS_separation"><a href="#NSNS_separation"><code>NSNS_separation</code></a> <span>Default 50</span></dt>
 <dd>Coordinate distance between the two centers.</dd>
@@ -367,7 +376,7 @@ BH_spin_tolerance = 1E-8</pre>
 <dt id="Tij_NS_gConf"><a href="#Tij_NS_gConf"><code>Tij_NS_gConf</code></a> <span>Example general</span></dt>
 <dd>Handle a general conformal metric, including the flat case.</dd>
 </dl>
-<h3>Equation identifiers</h3>
+<h3 id="identifiers">Equation identifiers</h3>
 <p>Each field takes an identifier from the <a href="../../Src/Main/Modules/Physics/Equation/eq_main.c">equation registry</a> followed by a comma and region. For example, <code>Eq_phi = XCTS_curve_Type3_DDM, NS</code> selects the star. Use <code>.*</code> for all patches.</p>
 <dl class="options">
 <dt id="Eq_type"><a href="#Eq_type"><code>Eq_type</code></a> <span>Example Elliptic</span></dt>
@@ -508,13 +517,7 @@ NS_EoS_unit = geo
 NS_EoS_K0 = [96.7]
 NS_EoS_Gamma = [2]</pre>
 <p><code>K96</code> labels the output. The coefficient and exponent lists specify one polytropic segment with K = 96.7 and Γ = 2 in <a href="physics.html#initial">geometric units</a>.</p>
-<p>From the repository root, run the supplied copy in a fresh directory, or substitute the path to your own file.</p>
-<pre>run=$(mktemp -d "$HOME/elliptica-XXXXXX")
-echo "$run"
-cp Doc/HTML/inputs/star.par "$run/star.par"
-./Exe/elliptica "$run/star.par"
-tail -1 "$run/star_00/TOV_Star_00/mass.2d"</pre>
-<p>Compare the last row of the mass profile with the <a href="setup.html#run">verification results</a>. The <a href="tov.html#star">SLy input</a> uses a different equation of state.</p>
+<p>Use the <a href="setup.html#run">TOV verification commands and expected values</a> to check your file. For a piecewise pressure law, see the <a href="tov.html#star">SLy input</a>.</p>
 </section>
 <footer><a href="#main">Back to top ↑</a><a href="examples.html">Example files →</a></footer>
 </main>

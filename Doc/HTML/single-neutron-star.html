@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single neutron star · Elliptica</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="mobile"><a href="#contents">Documentation</a><a href="#topics">On this page</a></div>
+<nav id="contents" aria-label="Documentation">
+<a class="brand" href="index.html">Elliptica</a>
+<strong>Getting started</strong>
+<a href="index.html">Tutorials</a>
+<a href="setup.html">Build and run</a>
+<a href="umfpack.html">Install UMFPACK</a>
+<strong>Initial data</strong>
+<ul class="systems">
+<li><a aria-current="page" href="single-neutron-star.html">Single neutron star</a>
+  <ul>
+    <li><a href="tov.html">Spherical models (TOV)</a></li>
+    <li><a href="mass-calibration.html">Mass calibration</a></li>
+    <li><a href="sns.html">3D model (SNS)</a></li>
+  </ul></li>
+<li><a href="sbh.html">Single black hole</a></li>
+<li><a href="bhbh.html">Binary black holes</a></li>
+<li><a href="nsns.html">Binary neutron stars</a>
+  <ul>
+    <li><a href="bns-worked.html">Worked binary example</a></li>
+  </ul></li>
+<li><a href="bhns.html">Black hole and neutron star</a></li>
+</ul>
+<strong>Reference</strong>
+<a href="physics.html">Physics</a>
+<a href="methods.html">Numerical methods</a>
+<a href="diagnostics.html">Diagnostics</a>
+<a href="evaluation.html">Evaluating calculations</a>
+<a href="parameters.html">Parameter reference</a>
+<a href="eos.html">Equation of state</a>
+<a href="examples.html">Example files</a>
+<a href="help.html">Restarts and troubleshooting</a>
+</nav>
+<nav id="topics" aria-label="On this page">
+<strong>On this page</strong>
+<a href="#models">Choose a model</a>
+<a href="#inputs">Example inputs</a>
+</nav>
+<main id="main">
+<header><small>Tutorial 1 of 5</small>
+<h1>Single neutron star</h1></header>
+<h2 id="models">Choose a model</h2>
+<p>Start with the Tolman–Oppenheimer–Volkoff (TOV) equations for a spherical, nonrotating star. The 3D solver generates its own TOV model during initialization, so you can also go directly to the 3D tutorial.</p>
+<ol class="lessons">
+<li><a href="tov.html"><b>Spherical models (TOV)</b><span>Solve the radial equations, inspect the pressure profile and build a mass–radius curve.</span></a></li>
+<li><a href="mass-calibration.html"><b>Mass calibration</b><span>If you have a gravitational mass target, find the corresponding baryonic mass and check its sensitivity to radial resolution.</span></a></li>
+<li><a href="sns.html"><b>3D model (SNS)</b><span>Set the stellar rotation, fit the surface on a three-dimensional grid and check the constraint residuals.</span></a></li>
+</ol>
+<h2 id="inputs">Example inputs</h2>
+<p>To compare the two solvers at the same baryonic mass and equation of state, use the <a href="inputs/star.par">polytropic TOV input</a> from the <a href="setup.html#run">verification run</a> and the <a href="inputs/sns.par">3D input</a>. Both specify 1.4 M☉, K = 96.7 and Γ = 2. The spherical tutorial also covers the SLy fit.</p>
+<footer><a href="setup.html">← Build and run</a><a href="tov.html">Spherical models (TOV) →</a></footer>
+</main>
+</body>
+</html>

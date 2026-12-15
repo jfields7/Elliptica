@@ -16,17 +16,26 @@
 <a aria-current="page" href="setup.html">Build and run</a>
 <a href="umfpack.html">Install UMFPACK</a>
 <strong>Initial data</strong>
-<a href="tov.html">Spherical neutron star</a>
-<a href="sbh.html">Single black hole</a>
-<a href="sns.html">Single neutron star</a>
-<a href="bhbh.html">Binary black holes</a>
-<a href="nsns.html">Binary neutron stars</a>
-<a href="bns-worked.html">Worked binary example</a>
-<a href="bhns.html">Black hole and neutron star</a>
+<ul class="systems">
+<li><a href="single-neutron-star.html">Single neutron star</a>
+  <ul>
+    <li><a href="tov.html">Spherical models (TOV)</a></li>
+    <li><a href="mass-calibration.html">Mass calibration</a></li>
+    <li><a href="sns.html">3D model (SNS)</a></li>
+  </ul></li>
+<li><a href="sbh.html">Single black hole</a></li>
+<li><a href="bhbh.html">Binary black holes</a></li>
+<li><a href="nsns.html">Binary neutron stars</a>
+  <ul>
+    <li><a href="bns-worked.html">Worked binary example</a></li>
+  </ul></li>
+<li><a href="bhns.html">Black hole and neutron star</a></li>
+</ul>
 <strong>Reference</strong>
 <a href="physics.html">Physics</a>
 <a href="methods.html">Numerical methods</a>
 <a href="diagnostics.html">Diagnostics</a>
+<a href="evaluation.html">Evaluating calculations</a>
 <a href="parameters.html">Parameter reference</a>
 <a href="eos.html">Equation of state</a>
 <a href="examples.html">Example files</a>
@@ -104,7 +113,7 @@ tail -1 "$run/lighter_00/TOV_Star_00/mass.2d"</pre>
 <p>For the 1.3 M☉ input, expect an ADM mass of 1.221936 M☉ and an areal radius of 9.962499.</p>
 <p>See the <a href="tov.html">SLy sequence</a> for a different pressure law or the <a href="parameters.html#first">annotated parameter file</a> for the complete model.</p>
 </section>
-<footer><a href="index.html">← Tutorials</a><a href="tov.html">Spherical neutron star →</a></footer>
+<footer><a href="index.html">← Tutorials</a><a href="single-neutron-star.html">Single neutron star →</a></footer>
 </main>
 </body>
 </html>

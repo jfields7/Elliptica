@@ -57,6 +57,10 @@ nav a:hover, nav a[aria-current] { color: var(--accent); background: var(--selec
 nav a[aria-current] { font-weight: 650 }
 .brand { font-size: 1.45rem; font-weight: 700; letter-spacing: -.04em; color: #1d365f }
 #contents { grid-area: contents; min-height: 100vh; align-content: start; background: var(--panel); border-right: 1px solid var(--line) }
+.systems, .systems ul { display: grid; gap: .18rem; list-style: none; padding: 0; margin: 0 }
+.systems li { margin: 0 }
+.systems a { display: block }
+.systems ul { margin: .18rem 0 0 1rem; padding-left: .4rem; border-left: 1px solid var(--line); font-size: .85rem }
 #topics { grid-area: topics; border-left: 1px solid var(--line) }
 #topics span { font-weight: 600; margin: .85rem 0 0 .55rem }
 #topics a { font-size: .85rem }
@@ -102,9 +106,10 @@ table:has(caption) :is(td, th):not(:first-child) { text-align: right }
 /* Tutorial list */
 .lessons { padding: 0; list-style: none; counter-reset: lesson }
 .lessons li { margin: 0; border-bottom: 1px solid var(--line); counter-increment: lesson }
-.lessons a { display: grid; grid-template-columns: 2.6rem 1fr; padding: .85rem .5rem }
-.lessons a::before { content: counter(lesson, decimal-leading-zero); grid-row: span 2; color: var(--muted); font-variant-numeric: tabular-nums }
-.lessons a:hover { background: var(--panel); text-decoration: none }
+.lessons li > a { display: grid; grid-template-columns: 2.6rem 1fr; padding: .85rem .5rem }
+.lessons li > a::before { content: counter(lesson, decimal-leading-zero); grid-row: span 2; color: var(--muted); font-variant-numeric: tabular-nums }
+.lessons li > a:hover { background: var(--panel); text-decoration: none }
+.lessons div { padding: 0 .5rem .85rem 3.1rem; font-size: .92rem }
 .lessons span { color: var(--muted); font-size: .95rem }
 
 /* Parameter lookup and definitions */
@@ -154,3 +159,8 @@ table:has(caption) :is(td, th):not(:first-child) { text-align: right }
   pre::before { color: black }
   h2, h3, dt { break-after: avoid }
 }
+
+/* Diagnostic histories */
+figure { margin: 1.5rem 0 }
+figure img { display: block; width: 100%; height: auto }
+figcaption { color: var(--muted); font-size: .9rem; margin-top: .5rem }
