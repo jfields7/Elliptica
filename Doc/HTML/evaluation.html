@@ -94,6 +94,7 @@
 </section>
 <section id="analysis">
 <h2>Analyze a run</h2>
+<p>To inspect a single property or patch, start with the <a href="diagnostics.html#plots">interactive plotting scripts</a>. The following commands combine diagnostics across a run and work without a graphical display.</p>
 <p>From the repository root, run <a href="../../Scripts/Postprocessing/evaluate.py">evaluate.py</a> on a single NSNS or SBH run directory containing the resolution folders. Python 3 is sufficient for CSV output. For example, after the <a href="mass-calibration.html#pair">one-iteration calibration check</a>, the following produces one data row.</p>
 <pre>python3 Scripts/Postprocessing/evaluate.py "$run/pair_00" &gt; "$run/history.csv"</pre>
 <p>For the <a href="bns-worked.html#pair">full binary schedule</a>, use <code>$run/pair_full_00</code> and check the iteration numbering before combining grids. The script joins the <a href="diagnostics.html#files">diagnostic histories</a> by recorded iteration, orders the rows numerically and reports the grid label and number of contributing patches. The grid label gives requested counts. Check the parameter snapshot for subdivision caps.</p>

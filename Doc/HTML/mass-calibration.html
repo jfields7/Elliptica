@@ -94,7 +94,7 @@ grep "# iteration" "$props"</pre>
 </section>
 <section id="measure">
 <h2>4. Check both stars against their targets</h2>
-<pre>python3 Scripts/Postprocessing/diagnostics.py masses "$diag"
+<pre>python3 Scripts/Postprocessing/evaluate.py --masses "$diag"
 grep baryonic_mass "$props"
 grep chi_z_current "$props"</pre>
 <table>

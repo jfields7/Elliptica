@@ -112,7 +112,7 @@ export OPENBLAS_NUM_THREADS=1
 <p>Both stars start above target. At the same time the net ADM momentum magnitude is only 7.51 × 10⁻¹², well below the input’s 10⁻⁸ momentum tolerance. That tolerance governs the center correction. The two mass errors must be tracked separately.</p>
 <p>If you ran the calculation, read the <a href="diagnostics.html#files">history inside the diagnostics directory</a>. The properties file one level above it contains only the latest record.</p>
 <pre>diag="$run/pair_full_00/NSNS_pair_full_12x12x12_00/Diagnostics_00"
-python3 Scripts/Postprocessing/diagnostics.py masses "$diag" &gt; "$run/masses.txt"
+python3 Scripts/Postprocessing/evaluate.py --masses "$diag" &gt; "$run/masses.txt"
 head "$run/masses.txt"</pre>
 </section>
 <section id="controls">
@@ -156,7 +156,7 @@ head "$run/masses.txt"</pre>
 <p>To locate these peaks in your own run, use the patch histories. The summary CSV retains the maxima only.</p>
 <pre>for stage in "$run/pair_full_00"/NSNS_pair_full_*; do
     echo "$stage"
-    python3 Scripts/Postprocessing/diagnostics.py peaks "$stage/Diagnostics_00" | tail -1
+    python3 Scripts/Postprocessing/evaluate.py --peaks "$stage/Diagnostics_00" | tail -1
 done</pre>
 <p>All three momentum constraint maxima also decrease between successive endpoints. Individual field equations can behave differently. For example, the maximum residual of the first star’s velocity potential increases from 3.28 × 10⁻⁹ at 14 points to 9.26 × 10⁻⁹ at 18 points before falling to 3.33 × 10⁻⁹.</p>
 </section>

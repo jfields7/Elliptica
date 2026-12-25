@@ -178,10 +178,11 @@ n_c = 12(x60) -&gt; 14(x30) -&gt; 16(x30)</pre>
 </section>
 <section id="diagnostics">
 <h2>Follow the diagnostics</h2>
-<p>Each resolution has a directory containing a parameter snapshot, <code>SNS_properties.txt</code> and diagnostics. Compare <code>NS_ADM_mass</code> with <code>NS_TOV_ADM_mass</code> for this nonrotating case. For example, inspect the maximum absolute Hamiltonian constraint on one patch.</p>
-<pre>patch="$out/Diagnostics_00/NA_outermost_back_X0Y0Z0_0d.txt"
-python3 Scripts/Postprocessing/diagnostics.py patch "$patch"</pre>
-<p>The first column counts iterations from zero. The second gives the largest absolute Hamiltonian constraint on this patch. It decreased from about 0.000960 to 0.000917 in the sample run. The <a href="diagnostics.html#norms">diagnostics guide</a> explains the remaining columns.</p>
+<p>Each resolution has a directory containing a parameter snapshot, <code>SNS_properties.txt</code> and diagnostics. Compare <code>NS_ADM_mass</code> with <code>NS_TOV_ADM_mass</code> for this nonrotating case.</p>
+<p>With <a href="diagnostics.html#plots">tgraph set up</a>, plot the maximum absolute Hamiltonian constraint on one exterior patch.</p>
+<pre>bash Scripts/Postprocessing/txt_0d_plot.sh "$out" 'ham1|Linf' 'NA_outermost_back_X0Y0Z0_'</pre>
+<p>In the sample run the maximum decreased from about 0.000960 to 0.000917. For a text check, read the <code>ham1|Linf</code> column in the same patch file.</p>
+<pre>cat "$out/Diagnostics_00/NA_outermost_back_X0Y0Z0_0d.txt"</pre>
 <p>Check other patches too. To run the original schedule, copy the original input to a fresh filename and pass that path to the executable.</p>
 <p>See <a href="diagnostics.html#stars">mass fields</a> and <a href="diagnostics.html#files">history files</a>.</p>
 </section>

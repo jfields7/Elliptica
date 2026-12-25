@@ -1,3 +1,5 @@
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -21,6 +23,25 @@ class EvaluationTest(unittest.TestCase):
                 "# iteration mom1_U2|Linf ham1|Linf mom1_U0|Linf mom1_U1|Linf\n"
                 f"{iteration} 0.5 {h} 1 0.1\n")
         return folder
+
+    def test_mass_report_without_patch_files(self):
+        (self.run_dir / "NSNS_properties.txt").write_text(
+            "# iteration = 7\nNS1_baryonic_mass = 2\nNS1_baryonic_mass_current = 1.9\n"
+            "NS2_baryonic_mass = 2\nNS2_baryonic_mass_current = 2.2\n")
+        result = subprocess.check_output(
+            [sys.executable, "-S", Path(__file__).with_name("evaluate.py"),
+             "--masses", self.run_dir], text=True)
+        self.assertEqual(result.splitlines()[-1], "7 -5.000 10.000")
+
+    def test_peak_report_with_ties_and_different_column_orders(self):
+        (self.run_dir / "a_0d.txt").write_text(
+            "# iteration ham1|Linf psi_eq_residual|Linf\n3 4 1\n")
+        (self.run_dir / "b_0d.txt").write_text(
+            "# iteration psi_eq_residual|Linf ham1|Linf\n3 2 4\n")
+        result = subprocess.check_output(
+            [sys.executable, "-S", Path(__file__).with_name("evaluate.py"),
+             "--peaks", self.run_dir], text=True)
+        self.assertEqual(result.splitlines()[-1], "3 2 4.0 a,b 2.0 b")
 
     def test_stage_order_and_grid_maxima(self):
         self.stage("12x12x12", 1, 3.01)
